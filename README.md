@@ -2,6 +2,8 @@
 
 # Lassie
 
+**Deutsch** · [Italiano](README.it.md) · [English](README.en.md)
+
 Eine Android-App für Menschen mit Beschwerden, aber ohne Diagnose. Sie hält Mahlzeiten, Befinden, Symptome, Stuhlgang und weitere Einflüsse fest, damit sich später Zusammenhänge finden lassen. Die Auswertung passiert außerhalb der App, mit Excel, Python, R oder einem KI-Modell.
 
 **Leitidee:** Ein Eintrag dauert höchstens 10 Sekunden. Eine einzige Angabe genügt, Details lassen sich später ergänzen.

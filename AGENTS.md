@@ -8,6 +8,7 @@ Lassie ist eine Handy-App für Menschen mit Beschwerden, aber ohne Diagnose. Sie
 
 - Die App ist **deutsch** und unterstützt zusätzlich **Italienisch** und **Englisch**.
 - Projektdokumente und Antworten an den Nutzer sind auf Deutsch. Eine Anweisung auf Englisch ist **keine** Bitte, auf Englisch umzustellen.
+- Ausnahme README: `README.md` (deutsch) ist die Vorlage, `README.it.md` und `README.en.md` sind Übersetzungen. Änderungen in allen drei nachziehen.
 - Kein sichtbarer Text steht fest im Code. Jeder neue Text kommt gleichzeitig auf Deutsch, Italienisch und Englisch in die Sprachdateien.
 - Gespeicherte Werte (Typen, Auswahllisten) sind sprachneutrale Schlüssel, nie übersetzte Texte.
 
