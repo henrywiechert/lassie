@@ -20,18 +20,18 @@ import { Scanner } from './Scanner.tsx';
 type Props = {
   initial: Entry; initialPhotos: Photo[]; isNew: boolean; t: Texts; custom: CustomSymptom[];
   onSave: (entry: Entry, photos: Photo[]) => void; onDelete: () => void; onClose: () => void; onAddSymptom: (name: string) => string;
-  meals: MealHelp;
+  history: History;
 };
 
-/** Was das Essensformular aus früheren Einträgen weiß. */
-export type MealHelp = {
+/** Was das Formular aus früheren Einträgen weiß. */
+export type History = {
   templates: Template[]; ingredients: string[];
   ownProduct: (barcode: string) => { name: string | null; ingredientsText: string | null } | null;
 };
 
 const now = () => new Date();
 
-export function EntryForm({ initial, initialPhotos, isNew, t, custom, onSave, onDelete, onClose, onAddSymptom, meals }: Props) {
+export function EntryForm({ initial, initialPhotos, isNew, t, custom, onSave, onDelete, onClose, onAddSymptom, history }: Props) {
   const [entry, setEntry] = useState(initial);
   const [photos, setPhotos] = useState(initialPhotos);
   const [busy, setBusy] = useState(false);
@@ -49,7 +49,7 @@ export function EntryForm({ initial, initialPhotos, isNew, t, custom, onSave, on
     };
     setEntry((e) => withProduct(e, product, 'product'));
     const found = await lookUp(barcode, t.locale.slice(0, 2));
-    const own = found.status === 'unknown' ? meals.ownProduct(barcode) : null;
+    const own = found.status === 'unknown' ? history.ownProduct(barcode) : null;
     setEntry((e) => {
       const next = withLookup(e, barcode, found);
       const added = next.products.find((p) => p.id === product.id);
@@ -106,7 +106,7 @@ export function EntryForm({ initial, initialPhotos, isNew, t, custom, onSave, on
       </View>
       <ScrollView contentContainerStyle={styles.content} keyboardShouldPersistTaps="handled">
         <View style={field.field}>
-          <Text style={field.label}>{entry.type === 'symptom' ? t.start : t.time}</Text>
+          <Text style={field.label}>{entry.type === 'symptom' ? t.start : entry.type === 'sleep' ? t.wokeUp : t.time}</Text>
           <WallPicker
             wall={localTime(entry.occurredAt, entry.utcOffsetMinutes)} locale={t.locale}
             today={localTime(now().toISOString(), entry.utcOffsetMinutes)} onPick={(wall) => setEntry((e) => withLocalTime(e, wall))}
@@ -118,8 +118,8 @@ export function EntryForm({ initial, initialPhotos, isNew, t, custom, onSave, on
             />
           ) : null}
         </View>
-        {isNew && entry.type === 'meal' && meals.templates.length && entry.data === initial.data && result.ingredients === initial.ingredients && !entry.products.length ? (
-          <TemplateInput templates={meals.templates} t={t} onPick={(x) => setEntry((e) => fromTemplate(e, x))} />
+        {isNew && history.templates.length && entry.data === initial.data && result.ingredients === initial.ingredients && !entry.products.length ? (
+          <TemplateInput templates={history.templates} t={t} onPick={(x) => setEntry((e) => fromTemplate(e, x))} />
         ) : null}
         {entry.type === 'meal' ? photoInput : null}
         {entry.products.length ? <ProductInput entry={entry} t={t} onChange={setEntry} /> : null}
@@ -130,11 +130,11 @@ export function EntryForm({ initial, initialPhotos, isNew, t, custom, onSave, on
           />
         ))}
         {entry.type === 'meal' ? (
-          <IngredientInput entry={entry} known={meals.ingredients} typed={typed} t={t} onTyped={setTyped} onChange={setEntry} />
+          <IngredientInput entry={entry} known={history.ingredients} typed={typed} t={t} onTyped={setTyped} onChange={setEntry} />
         ) : photoInput}
         <View style={field.field}>
           <Text style={field.label}>{t.note}</Text>
-          <TextInput style={field.text} accessibilityLabel={t.note} multiline value={entry.note ?? ''} onChangeText={(v) => setEntry((e) => ({ ...e, note: v || null }))} />
+          <TextInput style={field.text} accessibilityLabel={t.note} multiline autoFocus={isNew && entry.type === 'note'} value={entry.note ?? ''} onChangeText={(v) => setEntry((e) => ({ ...e, note: v || null }))} />
         </View>
       </ScrollView>
       <View style={[styles.footer, { paddingBottom: insets.bottom + 12 }]}>

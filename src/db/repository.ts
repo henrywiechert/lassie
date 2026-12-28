@@ -105,9 +105,9 @@ export function loadDay(db: Driver, day: string): { entries: Entry[]; photos: Ph
   };
 }
 
-/** Die letzten Mahlzeiten als Grundlage für Vorlagen. */
-export const recentMeals = (db: Driver, limit = 300): Entry[] =>
-  readEntries(db, `WHERE id IN (SELECT id FROM entries WHERE type = 'meal' ORDER BY occurred_at DESC LIMIT ?)`, [limit]);
+/** Die letzten Einträge eines Typs als Grundlage für Vorlagen. */
+export const recentOf = (db: Driver, type: EntryType, limit = 300): Entry[] =>
+  readEntries(db, `WHERE id IN (SELECT id FROM entries WHERE type = ? ORDER BY occurred_at DESC LIMIT ?)`, [type, limit]);
 
 /** Selbst eingegebene Zutaten, häufigste zuerst. */
 export const usedIngredients = (db: Driver, limit = 200): string[] =>

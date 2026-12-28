@@ -25,10 +25,14 @@ export function FieldInput(props: Props) {
     switch (field.kind) {
       case 'text':
         return (
-          <TextInput
-            style={styles.text} accessibilityLabel={label} value={typeof value === 'string' ? value : ''} multiline
-            autoFocus={key === 'meal.text' && value === null} onChangeText={(v) => onChange(v === '' ? null : v)}
-          />
+          <>
+            <TextInput
+              style={styles.text} accessibilityLabel={label} value={typeof value === 'string' ? value : ''} multiline
+              placeholder={key === 'activity.kind' ? t.kindExample : undefined} placeholderTextColor={colors.muted}
+              autoFocus={key === 'meal.text' && value === null} onChangeText={(v) => onChange(v === '' ? null : v)}
+            />
+            {key === 'medication.unit' ? <Chips>{t.units.map((u) => <Chip key={u} label={u} selected={value === u} onPress={() => toggle(u)} />)}</Chips> : null}
+          </>
         );
       case 'bool':
         return (
@@ -67,6 +71,7 @@ export function FieldInput(props: Props) {
       }
       default: {
         const { min, max } = field;
+        if (field.kind === 'int' && field.duration) return <DurationInput label={label} value={value as number | null} t={t} onChange={onChange} />;
         if (field.kind === 'number' || max === undefined || max > 10) return <NumberInput label={label} value={value as number | null} onChange={onChange} />;
         return (
           <Chips>
@@ -128,13 +133,36 @@ function SymptomInput({ entry, field, t, custom, onChange, onAddSymptom }: Props
 }
 
 function NumberInput({ label, value, onChange }: { label: string; value: number | null; onChange: (v: Value) => void }) {
-  const [text, setText] = useState(value === null ? '' : String(value));
+  const [text, setText] = useState(value === null ? '' : String(value).replace('.', ','));
   const change = (next: string) => {
     if (!/^\d*[.,]?\d*$/.test(next)) return;
     setText(next);
     onChange(/\d/.test(next) ? Number(next.replace(',', '.')) : null);
   };
   return <TextInput style={styles.text} accessibilityLabel={label} keyboardType="decimal-pad" value={text} onChangeText={change} />;
+}
+
+/** Stunden und Minuten; gespeichert werden Minuten. */
+function DurationInput({ label, value, t, onChange }: { label: string; value: number | null; t: Texts; onChange: (v: Value) => void }) {
+  const [parts, setParts] = useState(value === null ? ['', ''] : [String(Math.floor(value / 60)), String(value % 60)]);
+  const change = (index: number, text: string) => {
+    const next = parts.map((p, i) => (i === index ? text.replace(/\D/g, '') : p));
+    setParts(next);
+    onChange(next.every((p) => p === '') ? null : Number(next[0]) * 60 + Number(next[1]));
+  };
+  return (
+    <View style={styles.row}>
+      {[t.hours, t.minutes].map((unit, i) => (
+        <View key={unit} style={styles.row}>
+          <TextInput
+            style={[styles.text, styles.short]} accessibilityLabel={`${label} ${unit}`} keyboardType="number-pad" maxLength={i ? 3 : 2}
+            value={parts[i]} onChangeText={(text) => change(i, text)}
+          />
+          <Text style={styles.help}>{unit}</Text>
+        </View>
+      ))}
+    </View>
+  );
 }
 
 export const styles = StyleSheet.create({
@@ -145,6 +173,7 @@ export const styles = StyleSheet.create({
     minHeight: 48, borderWidth: 1, borderColor: colors.line, borderRadius: 12, backgroundColor: colors.card,
     paddingHorizontal: 14, paddingVertical: 10, fontSize: 17, color: colors.text,
   },
+  short: { width: 76, textAlign: 'center' },
   row: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', gap: 8 },
   grow: { flexGrow: 1, flexBasis: 180 },
   emergency: { fontSize: 16, lineHeight: 23, fontWeight: '600', color: colors.danger },

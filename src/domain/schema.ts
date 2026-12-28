@@ -3,8 +3,8 @@
 
 export type Field = { name: string; label: string; help?: string } & (
   | { kind: 'text' | 'bool' | 'instant' | 'symptom' }
-  /** steps: Beschriftung einzelner Stufen */
-  | { kind: 'int' | 'number'; min: number; max?: number; steps?: Record<number, string> }
+  /** steps: Beschriftung einzelner Stufen; duration: Dauer in Minuten */
+  | { kind: 'int' | 'number'; min: number; max?: number; steps?: Record<number, string>; duration?: true }
   | { kind: 'enum' | 'multi'; values: Record<string, string> }
 );
 
@@ -76,7 +76,7 @@ export const TYPES: Record<EntryType, { label: string; fields: Field[] }> = {
   sleep: {
     label: 'Schlaf',
     fields: [
-      { name: 'duration_minutes', label: 'Dauer (Minuten)', kind: 'int', min: 0, max: 1440 },
+      { name: 'duration_minutes', label: 'Dauer', kind: 'int', min: 0, max: 1440, duration: true },
       { name: 'quality', label: 'Qualität', kind: 'int', min: 1, max: 5, help: '1 = sehr schlecht, 5 = sehr gut' },
     ],
   },
@@ -96,8 +96,8 @@ export const TYPES: Record<EntryType, { label: string; fields: Field[] }> = {
     fields: [
       { name: 'category', label: 'Bereich', kind: 'enum', values: { sport: 'Sport', environment: 'Umwelt' } },
       { name: 'kind', label: 'Art', kind: 'text' },
-      { name: 'duration_minutes', label: 'Dauer (Minuten)', kind: 'int', min: 0 },
-      { name: 'intensity', label: 'Intensität', kind: 'int', min: 1, max: 5 },
+      { name: 'duration_minutes', label: 'Dauer', kind: 'int', min: 0, max: 1440, duration: true },
+      { name: 'intensity', label: 'Intensität', kind: 'int', min: 1, max: 5, help: '1 = sehr leicht, 5 = sehr stark' },
     ],
   },
   note: { label: 'Notiz', fields: [] },

@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { load, merge, ownProduct, pendingBarcodes, recentMeals, saveEntry, usedIngredients } from '../src/db/repository.ts';
+import { load, merge, ownProduct, pendingBarcodes, recentOf, saveEntry, usedIngredients } from '../src/db/repository.ts';
 import { newEntry } from '../src/domain/draft.ts';
 import type { Entry, Product } from '../src/domain/model.ts';
 import { isBarcode, parseIngredients, withIngredients, withLookup, withProduct, withoutProduct, type Lookup } from '../src/domain/products.ts';
@@ -106,5 +106,5 @@ test('Vorschläge und Vorlagen aus der Datenbank', () => {
   merge(db, sample);
   saveEntry(db, withIngredients(meal('m1', 'a'), 'Ei, haferflocken'), []);
   assert.deepEqual(usedIngredients(db).map((x) => x.toLowerCase()), ['haferflocken', 'ei']);
-  assert.equal(recentMeals(db).length, 2);
+  assert.equal(recentOf(db, 'meal').length, 2);
 });

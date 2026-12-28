@@ -26,13 +26,14 @@ export const MIGRATIONS: string[] = [
     `CREATE TABLE photos (id TEXT PRIMARY KEY, entry_id TEXT NOT NULL REFERENCES entries(id) ON DELETE CASCADE, taken_at TEXT);`,
     `CREATE TABLE custom_symptoms (id TEXT PRIMARY KEY, name TEXT NOT NULL);`,
   ].join('\n'),
+  `CREATE TABLE settings (key TEXT PRIMARY KEY, value TEXT NOT NULL);`,
 ];
 
-export function migrate(db: Driver): void {
+export function migrate(db: Driver, target = MIGRATIONS.length): void {
   db.exec('PRAGMA foreign_keys = ON');
   const version = Number(db.all('PRAGMA user_version')[0]!.user_version);
   if (version > MIGRATIONS.length) throw new Error('Die Datenbank stammt von einer neueren App-Version.');
-  for (let i = version; i < MIGRATIONS.length; i++) {
+  for (let i = version; i < target; i++) {
     transaction(db, () => {
       db.exec(MIGRATIONS[i]!);
       db.exec(`PRAGMA user_version = ${i + 1}`);

@@ -1,17 +1,20 @@
 import type { Entry } from './model.ts';
+import { medicationName } from './summary.ts';
 
 export type Template = { label: string; entry: Entry };
 
 function labelOf(e: Entry): string {
+  if (e.type === 'medication') return medicationName(e);
+  if (e.type === 'activity') return typeof e.data.kind === 'string' ? e.data.kind : '';
   if (typeof e.data.text === 'string') return e.data.text.replace(/\s+/g, ' ').trim();
   return e.products.flatMap((p) => p.name ?? []).join(', ')
     || e.ingredients.filter((i) => i.productId === null).map((i) => i.name).join(', ');
 }
 
-/** Die drei letzten Mahlzeiten, danach die häufigsten. Gleiche zählen einmal, in der neuesten Fassung. */
-export function templatesOf(meals: Entry[], limit = 8): Template[] {
+/** Die drei letzten Einträge, danach die häufigsten. Gleiche zählen einmal, in der neuesten Fassung. */
+export function templatesOf(entries: Entry[], limit = 8): Template[] {
   const groups = new Map<string, Template & { count: number }>();
-  for (const entry of [...meals].sort((a, b) => b.occurredAt.localeCompare(a.occurredAt))) {
+  for (const entry of [...entries].sort((a, b) => b.occurredAt.localeCompare(a.occurredAt))) {
     const label = labelOf(entry);
     if (!label) continue;
     const known = groups.get(label.toLowerCase());
@@ -23,7 +26,7 @@ export function templatesOf(meals: Entry[], limit = 8): Template[] {
   return [...all.slice(0, 3), ...frequent].slice(0, limit).map(({ label, entry }) => ({ label, entry }));
 }
 
-/** Übernimmt den Inhalt, aber weder Zeit noch Notiz noch Fotos. */
+/** Übernimmt den Inhalt, aber weder Zeit noch Notiz noch Fotos. Dauer und Intensität sind jedes Mal andere. */
 export const fromTemplate = (draft: Entry, { entry }: Template): Entry => ({
-  ...draft, data: { ...entry.data }, ingredients: entry.ingredients, products: entry.products,
+  ...draft, data: { ...entry.data, ...(entry.type === 'activity' && { duration_minutes: null, intensity: null }) }, ingredients: entry.ingredients, products: entry.products,
 });

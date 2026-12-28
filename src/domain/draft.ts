@@ -22,12 +22,17 @@ export function withLocalTime(entry: Entry, wall: Date): Entry {
   return { ...entry, occurredAt, utcOffsetMinutes: offsetAt(Date.parse(occurredAt), entry.timeZone) };
 }
 
-export type Problem = 'empty' | 'symptomMissing' | 'future' | 'endBeforeStart';
+export type Problem = 'empty' | 'symptomMissing' | 'future' | 'endBeforeStart' | 'outOfRange';
 
 /** Was das Speichern verhindert, oder null. Eine einzige Angabe genügt. */
 export function problemOf(e: Entry, photoCount: number, now: Date): Problem | null {
   if (e.type === 'symptom' && e.data.symptom === null) return 'symptomMissing';
   if (!photoCount && !e.note && Object.values(e.data).every((v) => v === null) && !e.ingredients.length && !e.products.length) return 'empty';
+  const tooBig = fieldsOf(e.type).some((f) => {
+    const v = e.data[f.name];
+    return (f.kind === 'int' || f.kind === 'number') && typeof v === 'number' && (v < f.min || (f.max !== undefined && v > f.max));
+  });
+  if (tooBig) return 'outOfRange';
   const end = e.data.ended_at;
   if (e.occurredAt > now.toISOString() || (typeof end === 'string' && end > now.toISOString())) return 'future';
   if (typeof end === 'string' && end < e.occurredAt) return 'endBeforeStart';

@@ -13,7 +13,7 @@ Lassie ist eine Handy-App für Menschen mit Beschwerden, aber ohne Diagnose. Sie
 
 ## Stand
 
-Etappen 1 bis 4 sind umgesetzt: Datenmodell, Tagesansicht, Formulare für Essen, Befinden, Symptom und Stuhlgang, Bearbeiten, Nachtragen, Löschen, Fotos aus Kamera und Galerie, Export und Import unter „Einstellungen“, Zutaten, Vorlagen und Barcode mit Offline-Fall. Als Nächstes Etappe 5 („Kontext und Erinnerungen“).
+Etappen 1 bis 5 sind umgesetzt: Datenmodell, Tagesansicht, Formulare für alle Eintragstypen, Bearbeiten, Nachtragen, Löschen, Fotos aus Kamera und Galerie, Export und Import unter „Einstellungen“, Zutaten, Vorlagen und Barcode mit Offline-Fall. Außerdem lokale Erinnerungen und ausblendbare Kategorien. Die App ist seit 2026-12-28 auf dem moto g85 im Einsatz: Dort liegen echte Daten, Tests laufen nur im Emulator (`adb -s emulator-…`, nie `-d`). Als Nächstes Etappe 6 („Alltagstest“). Noch offen: eigenes App-Symbol, eigene Symptome umbenennen und löschen.
 
 ## Befehle
 
@@ -35,7 +35,9 @@ npm run apk               # signierte APK nach dist/lassie.apk; setzt JDK und SD
 - `src/export/`: ZIP, CSV, Excel, Zeitachse; die ZIP wird stückweise geschrieben und gelesen, nie alle Fotos auf einmal laden
 - `src/media/`: Fotos (verkleinert, ohne Metadaten) unter `photos/<id>.jpg` im App-Speicher; Export- und Importdateien. Unbenutzte Fotodateien werden gelöscht, sobald kein Formular und keine Einstellungen offen sind
 - `src/net/`: Abfrage bei Open Food Facts; ohne Netz bleibt ein Produkt `pending` und wird nachgeschlagen, sobald kein Formular offen ist
-- `plugins/ohne-telemetrie.cjs`: schaltet die Nutzungsstatistik von ML Kit (Barcode-Erkennung) ab. Nicht entfernen; nach Updates von `expo-camera` prüfen, ob logcat beim Scannen weiter „empty list of transport backends“ meldet
+- `src/reminders/`: lokale Erinnerungen; der Text nennt nichts Gesundheitliches, weil er auf dem Sperrbildschirm steht. `USE_EXACT_ALARM` sorgt für Pünktlichkeit (sonst bis zu einer Stunde Verspätung); der Play Store erlaubt sie nur Wecker- und Kalender-Apps
+- `src/db/settings.ts`: Einstellungen des Handys, nicht Teil des Exports
+- `plugins/ohne-telemetrie.cjs`: schaltet die Nutzungsstatistik von ML Kit (Barcode-Erkennung) ab und entfernt Firebase Push. Nicht entfernen; nach Updates von `expo-camera` prüfen, ob logcat beim Scannen weiter „empty list of transport backends“ meldet
 - `src/i18n/`: Texte; `it.ts` muss alle Schlüssel aus `de.ts` haben (Test); deutsche Feldnamen kommen aus der Felddefinition
 - Relative Importe mit Endung `.ts`, damit `node --test` sie ohne Build findet
 
@@ -66,7 +68,7 @@ export ANDROID_HOME="$HOME/Library/Android/sdk"
 export PATH="$JAVA_HOME/bin:$ANDROID_HOME/platform-tools:$ANDROID_HOME/emulator:$PATH"
 ```
 
-Emulator passend zum Zielgerät: `emulator -avd moto_g85_API_35` (Android 15, 1080 × 2400, 400 dpi).
+Das moto g85 läuft inzwischen mit Android 16. Emulator mit gleichem Bildschirm: `emulator -avd moto_g85_API_35` (Android 15, 1080 × 2400, 400 dpi).
 
 Scannen im Emulator testen: mit `-camera-back virtualscene` starten, dann `adb emu virtualscene-image wall <bild.png>` und bei offenem Scanner `adb emu automation play $ANDROID_HOME/emulator/resources/macros/Walk_to_image_room`.
 

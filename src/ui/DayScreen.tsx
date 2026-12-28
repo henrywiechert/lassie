@@ -1,3 +1,4 @@
+import { useState } from 'react';
 import { FlatList, Image, Pressable, StyleSheet, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import type { CustomSymptom, Entry, Photo } from '../domain/model.ts';
@@ -8,15 +9,18 @@ import type { Texts } from '../i18n/index.ts';
 import { photoUri } from '../media/photos.ts';
 import { Button, IconButton, colors, formatDay, pickWall } from './parts.tsx';
 
-const ACTIONS: EntryType[] = ['meal', 'wellbeing', 'symptom', 'stool'];
+export const MAIN: EntryType[] = ['meal', 'wellbeing', 'symptom', 'stool'];
+export const OTHER: EntryType[] = ['medication', 'sleep', 'stress', 'cycle', 'activity', 'note'];
 
 type Props = {
-  day: string; today: string; entries: Entry[]; photos: Photo[]; custom: CustomSymptom[]; t: Texts;
+  day: string; today: string; entries: Entry[]; photos: Photo[]; custom: CustomSymptom[]; hidden: EntryType[]; t: Texts;
   onDay: (day: string) => void; onNew: (type: EntryType) => void; onOpen: (entry: Entry) => void; onSettings: () => void;
 };
 
-export function DayScreen({ day, today, entries, photos, custom, t, onDay, onNew, onOpen, onSettings }: Props) {
+export function DayScreen({ day, today, entries, photos, custom, hidden, t, onDay, onNew, onOpen, onSettings }: Props) {
+  const [more, setMore] = useState(false);
   const insets = useSafeAreaInsets();
+  const shown = (types: EntryType[]) => types.filter((type) => !hidden.includes(type));
   const wall = new Date(day);
   const thumb = (id: string) => photos.find((p) => p.entryId === id)?.id;
   const name = day === today ? t.today : day === shiftDay(today, -1) ? t.yesterday : null;
@@ -34,13 +38,18 @@ export function DayScreen({ day, today, entries, photos, custom, t, onDay, onNew
         <IconButton icon="›" spoken={t.nextDay} disabled={day >= today} onPress={() => onDay(shiftDay(day, 1))} />
       </View>
       <View style={styles.actions}>
-        {ACTIONS.map((type) => (
+        {shown(MAIN).map((type) => (
           <Button key={type} style={styles.action} kind="primary" label={type === 'meal' ? t.addMeal : t.labels.types[type]} onPress={() => onNew(type)} />
         ))}
+        {more ? shown(OTHER).map((type) => (
+          <Button key={type} style={styles.small} outlined label={t.labels.types[type]} onPress={() => onNew(type)} />
+        )) : null}
+        {shown(OTHER).length ? <Button style={styles.small} outlined label={more ? t.less : t.more} onPress={() => setMore(!more)} /> : null}
       </View>
       {day === today ? null : <Button label={`→ ${t.today}`} onPress={() => onDay(today)} />}
+      {/* Neueste oben, damit ein gerade gespeicherter Eintrag sichtbar ist. */}
       <FlatList
-        data={entries} keyExtractor={(e) => e.id} contentContainerStyle={[styles.list, { paddingBottom: 16 }]}
+        data={[...entries].reverse()} keyExtractor={(e) => e.id} contentContainerStyle={[styles.list, { paddingBottom: 16 }]}
         ListEmptyComponent={<Text style={styles.empty}>{t.emptyDay}</Text>}
         renderItem={({ item }) => (
           <Pressable accessibilityRole="button" style={({ pressed }) => [styles.entry, pressed && { opacity: 0.6 }]} onPress={() => onOpen(item)}>
@@ -68,6 +77,7 @@ const styles = StyleSheet.create({
   date: { fontSize: 15, color: colors.muted },
   actions: { flexDirection: 'row', flexWrap: 'wrap', gap: 10, padding: 16 },
   action: { flexGrow: 1, flexBasis: '45%', minHeight: 72 },
+  small: { flexGrow: 1, flexBasis: '45%' },
   list: { paddingHorizontal: 16, gap: 8 },
   empty: { textAlign: 'center', fontSize: 16, color: colors.muted, paddingTop: 24 },
   entry: { flexDirection: 'row', gap: 14, padding: 14, borderRadius: 12, backgroundColor: colors.card, borderWidth: 1, borderColor: colors.line },

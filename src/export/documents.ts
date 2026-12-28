@@ -9,6 +9,7 @@ function describe(field: Field, v: Value, set: Dataset, offset: number): string 
   if (field.kind === 'multi') return (v as string[]).map((x) => field.values[x]).join(', ') || 'keine';
   if (field.kind === 'symptom') return SYMPTOMS[String(v)] ?? set.customSymptoms.find((s) => s.id === v)?.name ?? String(v);
   if (field.kind === 'instant') return localTime(String(v), offset).toISOString().slice(0, 16).replace('T', ' ');
+  if (field.kind === 'int' && field.duration) return `${v} Min.`;
   if (field.kind === 'int' && field.max !== undefined && field.max <= 10) return `${v} (Skala ${field.min}–${field.max})`;
   return String(v);
 }
@@ -49,7 +50,7 @@ export function schemaDoc(): string {
   const range = (f: Field) => {
     if (f.kind === 'int' || f.kind === 'number') {
       const steps = Object.entries(f.steps ?? {}).map(([k, v]) => `${k} = ${v}`).join(', ');
-      return `Zahl ${f.min}${f.max === undefined ? ' oder größer' : `–${f.max}`}${steps && `: ${steps}`}`;
+      return `${f.kind === 'int' && f.duration ? 'Minuten' : 'Zahl'} ${f.min}${f.max === undefined ? ' oder größer' : `–${f.max}`}${steps && `: ${steps}`}`;
     }
     if (f.kind === 'enum' || f.kind === 'multi') {
       const values = Object.entries(f.values).map(([k, v]) => `\`${k}\` = ${v}`).join(', ');
@@ -67,6 +68,7 @@ export function schemaDoc(): string {
     '- `entry_id`: eindeutige ID, verknüpft die Tabellen',
     '- `type`: Art des Eintrags',
     '- `occurred_at`: Ereigniszeit (UTC)',
+    '- Beim Schlaf ist `occurred_at` die Aufwachzeit, bei Symptomen der Beginn',
     '- `recorded_at`: Eingabezeit (UTC); ein großer Abstand zur Ereigniszeit heißt Nachtrag',
     '- `updated_at`: letzte Änderung (UTC)',
     '- `time_zone`, `utc_offset_minutes`: Zeitzone und Versatz zur Ereigniszeit',

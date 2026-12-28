@@ -1,17 +1,25 @@
 import { useEffect, useState, type ReactNode } from 'react';
-import { ActivityIndicator, Alert, BackHandler, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { ActivityIndicator, Alert, AppState, BackHandler, ScrollView, StyleSheet, Switch, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import type { Driver } from '../db/driver.ts';
+import type { Settings } from '../db/settings.ts';
 import { ArchiveError } from '../export/archive.ts';
 import { ZipError } from '../export/zip.ts';
 import type { Texts } from '../i18n/index.ts';
 import { importArchive, saveExport, shareExport, type ExportResult } from '../media/transfer.ts';
-import { Button, IconButton, colors } from './parts.tsx';
+import { allowReminders, remindersAllowed } from '../reminders/notifications.ts';
+import { MAIN, OTHER } from './DayScreen.tsx';
+import { Button, Chip, Chips, IconButton, colors, pickWall } from './parts.tsx';
 
 /** Kurz warten, damit die Fortschrittsanzeige sichtbar wird, bevor die Arbeit beginnt. */
 const settle = () => new Promise<void>((resolve) => setTimeout(resolve, 60));
 
-export function SettingsScreen({ db, t, onClose }: { db: Driver; t: Texts; onClose: () => void }) {
+type Props = { db: Driver; t: Texts; settings: Settings; onChange: (part: Partial<Settings>) => void; onClose: () => void };
+
+export function SettingsScreen({ db, t, settings, onChange, onClose }: Props) {
+  const { hidden, evening, afterMeal } = settings;
+  const [allowed, setAllowed] = useState(true);
+  const [refused, setRefused] = useState(false); // gerade eben abgelehnt
   const [busy, setBusy] = useState(false);
   const insets = useSafeAreaInsets();
 
@@ -22,6 +30,20 @@ export function SettingsScreen({ db, t, onClose }: { db: Driver; t: Texts; onClo
     });
     return () => listener.remove();
   });
+
+  // Die Erlaubnis kann in den Android-Einstellungen entzogen oder erteilt worden sein.
+  useEffect(() => {
+    const check = () => void remindersAllowed().then(setAllowed, console.error);
+    check();
+    const listener = AppState.addEventListener('change', (state) => state === 'active' && check());
+    return () => listener.remove();
+  }, []);
+
+  const switchReminder = async (on: boolean, part: Partial<Settings>) => {
+    const ok = !on || (await allowReminders(t).catch(() => false));
+    if (on) setRefused(!ok);
+    if (ok) onChange(part);
+  };
 
   const run = async (work: () => Promise<string | null>, failure: string) => {
     setBusy(true);
@@ -48,6 +70,36 @@ export function SettingsScreen({ db, t, onClose }: { db: Driver; t: Texts; onClo
         {busy ? <ActivityIndicator color={colors.accent} style={styles.busy} /> : null}
       </View>
       <ScrollView contentContainerStyle={[styles.content, { paddingBottom: insets.bottom + 24 }]}>
+        <Section title={t.reminders} help={t.remindersHelp}>
+          <SwitchRow label={t.evening} on={evening.on} onChange={(on) => switchReminder(on, { evening: { ...evening, on } })} />
+          {evening.on ? (
+            <Chips>
+              <Button
+                outlined label={evening.time}
+                onPress={() => pickWall('time', new Date(`2000-01-01T${evening.time}:00.000Z`), (w) => onChange({ evening: { on: true, time: w.toISOString().slice(11, 16) } }))}
+              />
+            </Chips>
+          ) : null}
+          <SwitchRow label={t.afterMeal} on={afterMeal.on} onChange={(on) => switchReminder(on, { afterMeal: { ...afterMeal, on } })} />
+          {afterMeal.on ? (
+            <Chips>
+              {[1, 2, 3].map((h) => (
+                <Chip key={h} label={`${h} ${t.hours}`} selected={afterMeal.minutes === h * 60} onPress={() => onChange({ afterMeal: { on: true, minutes: h * 60 } })} />
+              ))}
+            </Chips>
+          ) : null}
+          {(allowed || !(evening.on || afterMeal.on)) && !refused ? null : <Text style={styles.warning}>{t.remindersDenied}</Text>}
+        </Section>
+        <Section title={t.categories} help={t.categoriesHelp}>
+          <Chips>
+            {[...MAIN, ...OTHER].map((type) => (
+              <Chip
+                key={type} label={t.labels.types[type]} selected={!hidden.includes(type)}
+                onPress={() => onChange({ hidden: hidden.includes(type) ? hidden.filter((x) => x !== type) : [...hidden, type] })}
+              />
+            ))}
+          </Chips>
+        </Section>
         <Section title={t.export} help={t.exportHelp}>
           <Text style={styles.warning}>{t.exportWarning}</Text>
           <Button kind="primary" label={t.exportSave} disabled={busy} onPress={() => run(async () => exported(await saveExport(db), t.exportSaved), t.exportError)} />
@@ -67,6 +119,13 @@ export function SettingsScreen({ db, t, onClose }: { db: Driver; t: Texts; onClo
   );
 }
 
+const SwitchRow = ({ label, on, onChange }: { label: string; on: boolean; onChange: (on: boolean) => void }) => (
+  <View style={styles.switchRow}>
+    <Text style={styles.switchLabel}>{label}</Text>
+    <Switch accessibilityLabel={label} value={on} onValueChange={onChange} trackColor={{ true: colors.accent, false: colors.line }} thumbColor={colors.card} />
+  </View>
+);
+
 const Section = ({ title, help, children }: { title: string; help: string; children: ReactNode }) => (
   <View style={styles.section}>
     <Text style={styles.sectionTitle} accessibilityRole="header">{title}</Text>
@@ -83,6 +142,8 @@ const styles = StyleSheet.create({
   content: { padding: 16, gap: 32 },
   section: { gap: 12 },
   sectionTitle: { fontSize: 19, fontWeight: '700', color: colors.text },
+  switchRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', minHeight: 48 },
+  switchLabel: { fontSize: 17, color: colors.text },
   help: { fontSize: 16, lineHeight: 23, color: colors.muted },
   warning: { fontSize: 16, lineHeight: 23, fontWeight: '600', color: colors.text },
 });

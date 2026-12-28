@@ -1,4 +1,5 @@
 import { randomUUID } from 'expo-crypto';
+import { clearLastNotificationResponse, useLastNotificationResponse } from 'expo-notifications';
 import { getCalendars } from 'expo-localization';
 import { StatusBar } from 'expo-status-bar';
 import { useEffect, useMemo, useRef, useState } from 'react';
@@ -6,7 +7,8 @@ import { Alert, AppState, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 import type { Driver } from './src/db/driver.ts';
 import { openLassieDb } from './src/db/expo.ts';
-import { addCustomSymptom, deleteEntry, loadCustomSymptoms, loadDay, ownProduct, photoIds, recentMeals, saveEntry, usedIngredients } from './src/db/repository.ts';
+import { addCustomSymptom, deleteEntry, loadCustomSymptoms, loadDay, ownProduct, photoIds, recentOf, saveEntry, usedIngredients } from './src/db/repository.ts';
+import { loadSettings, saveSettings, type Settings } from './src/db/settings.ts';
 import { newEntry } from './src/domain/draft.ts';
 import type { Entry, Photo } from './src/domain/model.ts';
 import { dayOf, offsetAt } from './src/domain/time.ts';
@@ -16,8 +18,9 @@ import { removeUnusedPhotos } from './src/media/photos.ts';
 import { clearTransfer } from './src/media/transfer.ts';
 import { lookUp } from './src/net/openFoodFacts.ts';
 import { resolvePending } from './src/net/pending.ts';
+import { cancelAfterMeal, cancelAllAfterMeal, planAfterMeal, planEvening } from './src/reminders/notifications.ts';
 import { DayScreen } from './src/ui/DayScreen.tsx';
-import { EntryForm, type MealHelp } from './src/ui/EntryForm.tsx';
+import { EntryForm, type History } from './src/ui/EntryForm.tsx';
 import { SettingsScreen } from './src/ui/SettingsScreen.tsx';
 
 function openDb(): Driver | null {
@@ -48,6 +51,7 @@ function Main({ db, t }: { db: Driver; t: Texts }) {
   const [day, setDay] = useState(today);
   const [form, setForm] = useState<{ entry: Entry; photos: Photo[]; isNew: boolean } | null>(null);
   const [settings, setSettings] = useState(false);
+  const [prefs, setPrefs] = useState(() => loadSettings(db));
   const [custom, setCustom] = useState(() => loadCustomSymptoms(db));
 
   useEffect(() => clearTransfer(), []);
@@ -84,11 +88,39 @@ function Main({ db, t }: { db: Driver; t: Texts }) {
     };
   }, [db, idle, language]);
 
-  const meals = useMemo<MealHelp>(() => ({
-    templates: form?.isNew && form.entry.type === 'meal' ? templatesOf(recentMeals(db)) : [],
+  const history = useMemo<History>(() => ({
+    templates: form?.isNew ? templatesOf(recentOf(db, form.entry.type)) : [],
     ingredients: form?.entry.type === 'meal' ? usedIngredients(db) : [],
     ownProduct: (barcode) => ownProduct(db, barcode),
   }), [db, form]);
+
+  const change = (part: Partial<Settings>) => {
+    try {
+      saveSettings(db, part);
+    } catch (error) {
+      console.error(error);
+      Alert.alert(t.saveError);
+      return;
+    }
+    setPrefs((p) => ({ ...p, ...part }));
+    if (part.afterMeal && !part.afterMeal.on) cancelAllAfterMeal().catch(console.error);
+  };
+  // Beim Start neu planen, damit Uhrzeit und Sprache stimmen.
+  useEffect(() => {
+    planEvening(prefs.evening, t).catch((error) => {
+      console.error(error);
+      Alert.alert(t.reminderError);
+    });
+  }, [prefs.evening, t]);
+
+  // Antippen einer Erinnerung öffnet das Befinden, außer es ist gerade etwas in Arbeit.
+  const tapped = useLastNotificationResponse();
+  useEffect(() => {
+    if (!tapped) return;
+    clearLastNotificationResponse();
+    if (!idleNow.current) return;
+    setForm({ entry: newEntry(randomUUID(), 'wellbeing', currentDay(), new Date(), zone()), photos: [], isNew: true });
+  }, [tapped]);
 
   // Nach Mitternacht springt die Ansicht mit, wenn sie auf „Heute“ stand.
   useEffect(() => {
@@ -119,6 +151,7 @@ function Main({ db, t }: { db: Driver; t: Texts }) {
     const at = new Date().toISOString();
     saveEntry(db, { ...entry, recordedAt: form?.isNew ? at : entry.recordedAt, updatedAt: at }, photos);
     setDay(dayOf(entry.occurredAt, entry.utcOffsetMinutes)); // den Eintrag dort zeigen, wo er gelandet ist
+    if (entry.type === 'meal') planAfterMeal(entry, prefs.afterMeal, t).catch(console.error);
   });
 
   const addSymptom = (name: string) => {
@@ -130,8 +163,11 @@ function Main({ db, t }: { db: Driver; t: Texts }) {
   if (form) {
     return (
       <EntryForm
-        initial={form.entry} initialPhotos={form.photos} isNew={form.isNew} t={t} custom={custom} meals={meals} onSave={save} onClose={() => setForm(null)}
-        onDelete={() => attempt(() => deleteEntry(db, form.entry.id))} onAddSymptom={addSymptom}
+        initial={form.entry} initialPhotos={form.photos} isNew={form.isNew} t={t} custom={custom} history={history} onSave={save} onClose={() => setForm(null)}
+        onDelete={() => attempt(() => {
+          deleteEntry(db, form.entry.id);
+          cancelAfterMeal(form.entry.id).catch(console.error);
+        })} onAddSymptom={addSymptom}
       />
     );
   }
@@ -140,12 +176,12 @@ function Main({ db, t }: { db: Driver; t: Texts }) {
       setCustom(loadCustomSymptoms(db)); // ein Import kann eigene Symptome mitbringen
       setSettings(false);
     };
-    return <SettingsScreen db={db} t={t} onClose={close} />;
+    return <SettingsScreen db={db} t={t} settings={prefs} onChange={change} onClose={close} />;
   }
   const { entries, photos } = loadDay(db, day);
   return (
     <DayScreen
-      day={day} today={today} entries={entries} photos={photos} custom={custom} t={t} onDay={setDay}
+      day={day} today={today} entries={entries} photos={photos} custom={custom} hidden={prefs.hidden} t={t} onDay={setDay}
       onNew={(type) => setForm({ entry: newEntry(randomUUID(), type, day, new Date(), zone()), photos: [], isNew: true })}
       onOpen={(entry) => setForm({ entry, photos: photos.filter((p) => p.entryId === entry.id), isNew: false })}
       onSettings={() => setSettings(true)}

@@ -17,13 +17,13 @@ Handy-App für Menschen mit Beschwerden, aber ohne Diagnose. Sie zeichnet Mahlze
 | Nutzung | eine Person pro Handy, keine Profile, kein Konto |
 | Plattform | Android zuerst, iOS später mit derselben Codebasis |
 | Sprachen | Deutsch, zusätzlich Italienisch |
-| Erstes Zielgerät | Motorola moto g85, Android 15 |
+| Erstes Zielgerät | Motorola moto g85, Android 16 |
 | Daten | nur lokal, Export per Knopfdruck |
 | Auswertung | Excel, Python / R, KI-Modell |
 | Mahlzeiten | Foto, Freitext, Zutaten-Tags, Barcode-Scan |
 | Kontext | Medikamente, Schlaf und Stress, Zyklus, Sport und Umwelt |
 | Symptome | Magen-Darm, Haut und Schleimhäute, Kopf und Energie, Atemwege und Kreislauf, eigene |
-| Erinnerungen | abends und nach Mahlzeiten, einzeln schaltbar |
+| Erinnerungen | abends und nach Mahlzeiten, einzeln schaltbar; nach Mahlzeiten nicht zwischen 22 und 7 Uhr |
 | Backup | Export-ZIP ist wieder einlesbar |
 | Exportsprache | Spaltennamen und Schlüssel englisch, Zeitachse und `SCHEMA.md` deutsch, unabhängig von der App-Sprache |
 | App-Sperre | keine |
