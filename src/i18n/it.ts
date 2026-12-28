@@ -2,6 +2,7 @@ import type { Texts } from './de.ts';
 
 export const it: Texts = {
   locale: 'it-IT',
+  decimal: ',',
   labels: {
     types: {
       meal: 'Pasto', wellbeing: 'Benessere', symptom: 'Sintomo', stool: 'Evacuazione', medication: 'Farmaco',

@@ -90,10 +90,10 @@ function Main({ db }: { db: Driver }) {
   }, [db, idle, language]);
 
   const history = useMemo<History>(() => ({
-    templates: form?.isNew ? templatesOf(recentOf(db, form.entry.type)) : [],
+    templates: form?.isNew ? templatesOf(recentOf(db, form.entry.type), t.decimal) : [],
     ingredients: form?.entry.type === 'meal' ? usedIngredients(db) : [],
     ownProduct: (barcode) => ownProduct(db, barcode),
-  }), [db, form]);
+  }), [db, form, t]);
 
   const change = (part: Partial<Settings>) => {
     try {

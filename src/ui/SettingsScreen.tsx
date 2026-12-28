@@ -17,7 +17,7 @@ const settle = () => new Promise<void>((resolve) => setTimeout(resolve, 60));
 const PLACES: Place[] = ['big', 'more', 'off'];
 
 /** Sprachen stehen in ihrer eigenen Sprache da, damit man sie immer wiederfindet. */
-const LANGUAGES: [Settings['language'], string | null][] = [['auto', null], ['de', 'Deutsch'], ['it', 'Italiano']];
+const LANGUAGES: [Settings['language'], string | null][] = [['auto', null], ['de', 'Deutsch'], ['it', 'Italiano'], ['en', 'English']];
 
 type Props = { db: Driver; t: Texts; settings: Settings; onChange: (part: Partial<Settings>) => void; onClose: () => void };
 

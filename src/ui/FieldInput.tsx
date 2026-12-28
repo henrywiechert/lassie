@@ -72,7 +72,7 @@ export function FieldInput(props: Props) {
       default: {
         const { min, max } = field;
         if (field.kind === 'int' && field.duration) return <DurationInput label={label} value={value as number | null} t={t} onChange={onChange} />;
-        if (field.kind === 'number' || max === undefined || max > 10) return <NumberInput label={label} value={value as number | null} onChange={onChange} />;
+        if (field.kind === 'number' || max === undefined || max > 10) return <NumberInput label={label} decimal={t.decimal} value={value as number | null} onChange={onChange} />;
         return (
           <Chips>
             {Array.from({ length: max - min + 1 }, (_, i) => min + i).map((n) => (
@@ -132,8 +132,8 @@ function SymptomInput({ entry, field, t, custom, onChange, onAddSymptom }: Props
   );
 }
 
-function NumberInput({ label, value, onChange }: { label: string; value: number | null; onChange: (v: Value) => void }) {
-  const [text, setText] = useState(value === null ? '' : String(value).replace('.', ','));
+function NumberInput({ label, decimal, value, onChange }: { label: string; decimal: string; value: number | null; onChange: (v: Value) => void }) {
+  const [text, setText] = useState(value === null ? '' : String(value).replace('.', decimal));
   const change = (next: string) => {
     if (!/^\d*[.,]?\d*$/.test(next)) return;
     setText(next);

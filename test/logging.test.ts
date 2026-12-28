@@ -7,6 +7,7 @@ import { summaryOf } from '../src/domain/summary.ts';
 import { clockOf, dayOf, exifInstant, instantOf, offsetAt } from '../src/domain/time.ts';
 import { sample } from '../src/fixtures/sample.ts';
 import { de } from '../src/i18n/de.ts';
+import { en } from '../src/i18n/en.ts';
 import { it as italian } from '../src/i18n/it.ts';
 import { memoryDb } from './nodeDriver.ts';
 
@@ -87,16 +88,19 @@ test('eigene Symptome werden nicht doppelt angelegt', () => {
   assert.equal(summaryOf(e, de, loadCustomSymptoms(db)), 'Kribbeln');
 });
 
-test('Italienisch deckt alle Beschriftungen ab', () => {
+test('Italienisch und Englisch decken alle Beschriftungen ab', () => {
   const keys = (o: object): string[] => Object.entries(o).flatMap(([k, v]) => (typeof v === 'object' ? keys(v).map((x) => `${k}/${x}`) : [k])).sort();
   assert.deepEqual(keys(italian), keys(de));
+  assert.deepEqual(keys(en), keys(de));
   assert.deepEqual(Object.values(SYMPTOM_GROUPS).flatMap((g) => g.symptoms).sort(), Object.keys(SYMPTOMS).sort());
 });
 
-test('Kurzfassung in beiden Sprachen', () => {
+test('Kurzfassung in allen Sprachen', () => {
   const byId = (id: string) => sample.entries.find((e) => e.id === id)!;
   assert.equal(summaryOf(byId('beispiel-3'), de, []), 'Blähbauch · Stärke 4/10 · Ende 12:00');
   assert.equal(summaryOf(byId('beispiel-3'), italian, []), 'Pancia gonfia · Intensità 4/10 · Fine 12:00');
+  assert.equal(summaryOf(byId('beispiel-3'), en, []), 'Bloating · Severity 4/10 · End 12:00');
+  assert.equal(summaryOf(byId('beispiel-6'), en, []), 'Beispielpräparat 0.5 mg');
   assert.equal(summaryOf(byId('beispiel-2'), de, []), '0/10 · Beschwerdefrei: nein');
 });
 

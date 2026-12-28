@@ -8,6 +8,12 @@ Eine Android-App für Menschen mit Beschwerden, aber ohne Diagnose. Sie hält Ma
 
 > Lassie ist ein privates Projekt und kein Medizinprodukt. Die App stellt keine Diagnosen und ersetzt keinen Arztbesuch. Im Notfall die 112 wählen.
 
+| Startseite | Mahlzeit | Symptom | Export |
+|---|---|---|---|
+| <img src="docs/screenshots/startseite.png" alt="Startseite mit großen Knöpfen und den Einträgen des Tages" width="200"> | <img src="docs/screenshots/mahlzeit.png" alt="Formular für eine Mahlzeit mit Foto, Produkt, Portion und Zutaten" width="200"> | <img src="docs/screenshots/symptom.png" alt="Formular für ein Symptom mit Stärke von 1 bis 10" width="200"> | <img src="docs/screenshots/export.png" alt="Einstellungen mit Export und Import" width="200"> |
+
+Alle Daten auf den Bildern sind erfunden, die Gerichte sind gezeichnet.
+
 ## Funktionen
 
 - **Eintragen:** Essen, Befinden, Symptome, Stuhlgang (Bristol-Skala), Medikamente, Schlaf, Stress, Zyklus, Sport, Umwelt und Notizen, jeweils mit Fotos
@@ -15,7 +21,7 @@ Eine Android-App für Menschen mit Beschwerden, aber ohne Diagnose. Sie hält Ma
 - **Produkte scannen:** Barcode lesen, Name und Zutaten von Open Food Facts übernehmen; ohne Netz wird später nachgeschlagen
 - **Verlauf:** Tage durchblättern, Einträge nachtragen, bearbeiten und löschen
 - **Erinnerungen:** abends und einige Stunden nach dem Essen
-- **Anpassen:** Deutsch oder Italienisch, Startseite nach eigenen Kategorien
+- **Anpassen:** Deutsch, Italienisch oder Englisch, Startseite nach eigenen Kategorien
 - **Export und Import:** alle Daten samt Fotos in einer ZIP-Datei, die auch als Sicherung dient
 
 ## Datenschutz

@@ -3,7 +3,7 @@ import type { Driver } from './driver.ts';
 
 /** Einstellungen dieses Handys; sie sind nicht Teil des Exports. */
 export type Settings = {
-  language: 'auto' | 'de' | 'it'; // auto = Handysprache
+  language: 'auto' | 'de' | 'it' | 'en'; // auto = Handysprache
   big: EntryType[]; // große Knöpfe auf der Startseite; der Rest steht unter „Mehr“
   hidden: EntryType[]; // gar nicht auf der Startseite; hat Vorrang vor big
   evening: { on: boolean; time: string }; // 'HH:MM'
@@ -21,7 +21,7 @@ export const DEFAULTS: Settings = {
 const types = (v: any) => Array.isArray(v) && v.every((t) => ENTRY_TYPES.includes(t));
 
 const VALID: { [K in keyof Settings]: (v: any) => boolean } = {
-  language: (v) => ['auto', 'de', 'it'].includes(v),
+  language: (v) => ['auto', 'de', 'it', 'en'].includes(v),
   big: types,
   hidden: types,
   evening: (v) => typeof v?.on === 'boolean' && /^([01]\d|2[0-3]):[0-5]\d$/.test(v.time),

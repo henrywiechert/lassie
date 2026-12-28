@@ -16,7 +16,7 @@ Handy-App für Menschen mit Beschwerden, aber ohne Diagnose. Sie zeichnet Mahlze
 | Zielgruppe | privat / Familie, kein Store |
 | Nutzung | eine Person pro Handy, keine Profile, kein Konto |
 | Plattform | Android zuerst, iOS später mit derselben Codebasis |
-| Sprachen | Deutsch, zusätzlich Italienisch; folgt dem Handy oder in den Einstellungen wählbar |
+| Sprachen | Deutsch, zusätzlich Italienisch und Englisch; folgt dem Handy oder in den Einstellungen wählbar |
 | Erstes Zielgerät | Motorola moto g85, Android 16 |
 | Daten | nur lokal, Export per Knopfdruck |
 | Auswertung | Excel, Python / R, KI-Modell |

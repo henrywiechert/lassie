@@ -6,9 +6,9 @@ Lassie ist eine Handy-App für Menschen mit Beschwerden, aber ohne Diagnose. Sie
 
 ## Sprache
 
-- Die App ist **deutsch** und unterstützt zusätzlich **Italienisch**.
+- Die App ist **deutsch** und unterstützt zusätzlich **Italienisch** und **Englisch**.
 - Projektdokumente und Antworten an den Nutzer sind auf Deutsch. Eine Anweisung auf Englisch ist **keine** Bitte, auf Englisch umzustellen.
-- Kein sichtbarer Text steht fest im Code. Jeder neue Text kommt gleichzeitig auf Deutsch und Italienisch in die Sprachdateien.
+- Kein sichtbarer Text steht fest im Code. Jeder neue Text kommt gleichzeitig auf Deutsch, Italienisch und Englisch in die Sprachdateien.
 - Gespeicherte Werte (Typen, Auswahllisten) sind sprachneutrale Schlüssel, nie übersetzte Texte.
 
 ## Stand
@@ -38,7 +38,7 @@ npm run apk               # signierte APK nach dist/lassie.apk; setzt JDK und SD
 - `src/reminders/`: lokale Erinnerungen; der Text nennt nichts Gesundheitliches, weil er auf dem Sperrbildschirm steht. `USE_EXACT_ALARM` sorgt für Pünktlichkeit (sonst bis zu einer Stunde Verspätung); der Play Store erlaubt sie nur Wecker- und Kalender-Apps
 - `src/db/settings.ts`: Einstellungen des Handys, nicht Teil des Exports
 - `plugins/ohne-telemetrie.cjs`: schaltet die Nutzungsstatistik von ML Kit (Barcode-Erkennung) ab und entfernt Firebase Push. Nicht entfernen; nach Updates von `expo-camera` prüfen, ob logcat beim Scannen weiter „empty list of transport backends“ meldet
-- `src/i18n/`: Texte; `it.ts` muss alle Schlüssel aus `de.ts` haben (Test); deutsche Feldnamen kommen aus der Felddefinition
+- `src/i18n/`: Texte; `it.ts` und `en.ts` müssen alle Schlüssel aus `de.ts` haben (Test); deutsche Feldnamen kommen aus der Felddefinition
 - Farben: Palette des Symbols in `src/ui/parts.tsx` (`colors`), Android-Dialoge in `plugins/farben.cjs`; nur heller Modus
 - `assets/symbol.svg`: Vorlage des App-Symbols; die PNG-Dateien daneben sind daraus erzeugt
 - Relative Importe mit Endung `.ts`, damit `node --test` sie ohne Build findet

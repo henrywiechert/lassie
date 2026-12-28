@@ -6,18 +6,18 @@ import { clockOf } from './time.ts';
 export const symptomName = (key: string, t: Texts, custom: CustomSymptom[]) =>
   t.labels.symptoms[key] ?? custom.find((s) => s.id === key)?.name ?? key;
 
-const number = (v: number) => String(v).replace('.', ',');
+const number = (v: number, decimal: string) => String(v).replace('.', decimal);
 
 /** „Ibuprofen 400 mg“; leer, wenn nichts angegeben ist. */
-export const medicationName = ({ data }: Entry): string =>
-  [data.name, typeof data.dose === 'number' ? number(data.dose) : null, data.unit].filter((x) => x !== null).join(' ');
+export const medicationName = ({ data }: Entry, decimal: string): string =>
+  [data.name, typeof data.dose === 'number' ? number(data.dose, decimal) : null, data.unit].filter((x) => x !== null).join(' ');
 
 export const durationText = (minutes: number): string =>
   [minutes >= 60 ? `${Math.floor(minutes / 60)} h` : '', minutes % 60 || minutes < 60 ? `${minutes % 60} min` : ''].filter(Boolean).join(' ');
 
 /** Kurzfassung eines Eintrags für die Tagesansicht. */
 export function summaryOf(e: Entry, t: Texts, custom: CustomSymptom[]): string {
-  const parts = e.type === 'medication' ? [medicationName(e)].filter(Boolean) : fieldsOf(e.type).flatMap((f) => {
+  const parts = e.type === 'medication' ? [medicationName(e, t.decimal)].filter(Boolean) : fieldsOf(e.type).flatMap((f) => {
     const v = e.data[f.name]!;
     if (v === null) return [];
     const key = `${e.type}.${f.name}`;
@@ -33,7 +33,7 @@ export function summaryOf(e: Entry, t: Texts, custom: CustomSymptom[]): string {
         if (f.kind === 'int' && f.duration) return [durationText(Number(v))];
         const step = t.labels.values[`${key}.${v}`];
         if (step) return [`${label} ${v} (${step})`];
-        const value = f.max !== undefined && f.max <= 10 ? `${v}/${f.max}` : number(Number(v));
+        const value = f.max !== undefined && f.max <= 10 ? `${v}/${f.max}` : number(Number(v), t.decimal);
         return [label === t.labels.types[e.type] ? value : `${label} ${value}`];
       }
     }

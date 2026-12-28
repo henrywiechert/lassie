@@ -2,6 +2,7 @@ import { germanLabels } from './labels.ts';
 
 export const de = {
   locale: 'de-DE',
+  decimal: ',',
   labels: germanLabels(),
   databaseError: 'Die Datenbank konnte nicht geöffnet werden.',
   saveError: 'Das Speichern hat nicht geklappt.',

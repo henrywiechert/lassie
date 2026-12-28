@@ -1,9 +1,9 @@
 import type { Lookup } from '../domain/products.ts';
 
 const FIELDS = ['product_name', 'brands', 'ingredients_text'];
-const LANGUAGES = ['de', 'it'];
+const LANGUAGES = ['de', 'it', 'en'];
 
-/** Wählt Name und Zutaten in der App-Sprache, sonst in der anderen, sonst in der Sprache des Produkts. */
+/** Wählt Name und Zutaten in der App-Sprache, sonst in einer der anderen, sonst in der Sprache des Produkts. */
 export function readProduct(json: unknown, language: string): Lookup {
   const { status, product } = (json ?? {}) as { status?: unknown; product?: Record<string, unknown> };
   if (status !== 1 || !product) return { status: 'unknown' };
