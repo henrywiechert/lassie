@@ -1,0 +1,111 @@
+# Lassie – Projektplan
+
+Stand: 2026-12-28 · Status: Entwurf nach dem ersten Interview
+
+## Ziel
+
+Handy-App für Menschen mit Beschwerden, aber ohne Diagnose. Sie zeichnet Mahlzeiten, Befinden, Stuhlgang und weitere Einflüsse möglichst lückenlos auf. Ausgewertet wird außerhalb der App.
+
+**Leitidee:** Ein Eintrag dauert höchstens 10 Sekunden. Details lassen sich später ergänzen.
+
+## Entscheidungen aus dem Interview
+
+| Thema | Entscheidung |
+|---|---|
+| Name | Lassie (private Nutzung; vor einer Veröffentlichung Markenlage klären) |
+| Zielgruppe | privat / Familie, kein Store |
+| Nutzung | eine Person pro Handy, keine Profile, kein Konto |
+| Plattform | Android zuerst, iOS später mit derselben Codebasis |
+| Sprachen | Deutsch, zusätzlich Italienisch |
+| Erstes Zielgerät | Motorola moto g85 |
+| Daten | nur lokal, Export per Knopfdruck |
+| Auswertung | Excel, Python / R, KI-Modell |
+| Mahlzeiten | Foto, Freitext, Zutaten-Tags, Barcode-Scan |
+| Kontext | Medikamente, Schlaf und Stress, Zyklus, Sport und Umwelt |
+| Symptome | Magen-Darm, Haut und Schleimhäute, Kopf und Energie, Atemwege und Kreislauf, eigene |
+| Erinnerungen | abends und nach Mahlzeiten, einzeln schaltbar |
+| Backup | Export-ZIP ist wieder einlesbar |
+| App-Sperre | keine |
+
+## Was geloggt wird
+
+Alle Einträge haben: ID, Ereigniszeit, Eingabezeit, Zeitzone, Notiz, optional Fotos.
+
+| Typ | Felder |
+|---|---|
+| Mahlzeit / Snack / Getränk | Text, Zutaten, Portion (klein / normal / groß), gescannte Produkte |
+| Befinden | Skala 0–10 (0 = sehr schlecht, 10 = sehr gut), Schalter „beschwerdefrei“ |
+| Symptom | Art, Stärke 1–10, Beginn, optional Ende |
+| Stuhlgang | Bristol-Typ 1–7, Drang, Schmerz, Auffälligkeiten (z. B. Blut, Schleim) |
+| Medikament | Name, Dosis, Einheit |
+| Schlaf | Dauer, Qualität |
+| Stress | Stufe 1–5 |
+| Zyklus | Blutungsstärke, Zyklusbeginn; standardmäßig ausgeblendet |
+| Sport / Umwelt | Art, Dauer oder Intensität |
+| Notiz | Freitext |
+
+### Regeln für gute Daten
+
+- „Nicht erfasst“ und „keine Beschwerden“ sind unterscheidbar. Leere Felder bleiben leer und werden nie zu 0.
+- Nachträge sind an der Differenz zwischen Ereignis- und Eingabezeit erkennbar.
+- Bei Galeriefotos wird die Aufnahmezeit als Ereigniszeit vorgeschlagen. Danach werden die Metadaten samt GPS entfernt.
+- Zutatenlisten gescannter Produkte werden als Kopie zum Zeitpunkt des Scans gespeichert, da sich Rezepturen ändern.
+- Ob eine Zutat selbst eingegeben oder aus der Produktdatenbank übernommen wurde, wird gespeichert.
+
+## Bedienung
+
+1. **Start / Heute:** große Schaltflächen für Essen, Befinden, Symptom, Stuhlgang und Mehr; darunter die Zeitachse des Tages.
+2. **Erfassen:** Zeit steht auf „jetzt“ und ist änderbar. Speichern geht schon mit einer einzigen Angabe.
+3. **Wiederholen:** letzte und häufige Mahlzeiten mit einem Tipp übernehmen.
+4. **Verlauf:** frühere Tage ansehen, bearbeiten, nachtragen, löschen.
+5. **Einstellungen:** Erinnerungen, sichtbare Kategorien, eigene Symptome, Export und Import.
+
+## Technik
+
+- React Native mit Expo und TypeScript
+- SQLite mit versionierten Migrationen; Fotos als verkleinerte Dateien im privaten App-Speicher
+- Lokale Benachrichtigungen, kein Server und kein Tracking
+- Automatisches Android-Cloud-Backup ausgeschaltet, damit Daten das Gerät nur per Export verlassen
+- Barcode: Abfrage bei Open Food Facts. Übertragen wird nur die Produktnummer. Ohne Netz wird der Code gespeichert und später nachgeschlagen; unbekannte Produkte lassen sich von Hand ergänzen.
+- Installation als direkt gebaute APK
+
+## Export
+
+`lassie-export-JJJJ-MM-TT.zip`
+
+| Inhalt | Zweck |
+|---|---|
+| `lassie.xlsx` | Excel, ein Blatt pro Typ |
+| `csv/*.csv` | Python / R, normalisierte Tabellen, über Eintrags-ID verknüpft |
+| `timeline.md` | KI-Modell, chronologische Textfassung mit Verweisen auf Fotodateien |
+| `lassie.json` | vollständige Daten für den Wiederimport |
+| `photos/` | Bilder, Dateiname enthält Datum und Eintrags-ID |
+| `SCHEMA.md` | Bedeutung, Einheiten und Skalen aller Felder |
+
+Ein wiederholter Import erzeugt keine Duplikate. Die ZIP ist unverschlüsselt und enthält Gesundheitsdaten; die App weist beim Teilen darauf hin.
+
+## Etappen
+
+1. **Fundament:** Projekt, Datenmodell, Migrationen, Exportformat mit Beispieldaten.
+   Fertig, wenn Export und Wiederimport dieselben Daten ergeben.
+2. **Kern-Logging:** Mahlzeit als Text, Befinden, Symptom, Stuhlgang, Tagesansicht, Bearbeiten und Nachtragen.
+   Fertig, wenn die App auf dem Android-Handy im Alltag nutzbar ist.
+3. **Fotos und Export:** Kamera, Galerie, Export und Import in der App.
+4. **Zutaten und Barcode:** Tags, Vorlagen, Produktsuche, Offline-Fall.
+5. **Kontext und Erinnerungen:** Medikamente, Schlaf, Stress, Zyklus, Sport, Umwelt, Benachrichtigungen.
+6. **Alltagstest:** zwei Wochen loggen, testweise auswerten, Felder und Bedienung anpassen.
+7. **iOS:** testen und anpassen.
+
+Der Export kommt bewusst früh, damit von Anfang an keine Daten in der App gefangen sind.
+
+## Nicht in Version 1
+
+Auswertung in der App, KI-Fotoerkennung, Kalorien, Diagnosehinweise, Cloud-Sync, mehrere Profile, PDF-Bericht.
+
+## Offene Punkte
+
+- Installierte Android-Version auf dem moto g85
+- Sprachwahl: der Handysprache folgen oder in den Einstellungen umschaltbar (Vorschlag: beides)
+- Sprache der Exportdateien (Vorschlag: Spaltennamen und Schlüssel immer gleich, unabhängig von der App-Sprache)
+- Vorschlag: fester Hinweis auf den Notruf 112 bei Atemnot oder Schwellungen im Mund- und Halsbereich
+- Vorschlag: Hinweis beim ersten Start, vor einer ärztlichen Abklärung nicht auf eigene Faust Lebensmittel wegzulassen (glutenfreie Ernährung kann z. B. einen Zöliakie-Test verfälschen)
