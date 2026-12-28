@@ -13,7 +13,7 @@ Lassie ist eine Handy-App für Menschen mit Beschwerden, aber ohne Diagnose. Sie
 
 ## Stand
 
-Etappen 1 bis 5 sind umgesetzt: Datenmodell, Tagesansicht, Formulare für alle Eintragstypen, Bearbeiten, Nachtragen, Löschen, Fotos aus Kamera und Galerie, Export und Import unter „Einstellungen“, Zutaten, Vorlagen und Barcode mit Offline-Fall. Außerdem lokale Erinnerungen und ausblendbare Kategorien. Die App ist seit 2026-12-28 auf dem moto g85 im Einsatz: Dort liegen echte Daten, Tests laufen nur im Emulator (`adb -s emulator-…`, nie `-d`). Als Nächstes Etappe 6 („Alltagstest“). Noch offen: eigenes App-Symbol, eigene Symptome umbenennen und löschen.
+Etappen 1 bis 5 sind umgesetzt: Datenmodell, Tagesansicht, Formulare für alle Eintragstypen, Bearbeiten, Nachtragen, Löschen, Fotos aus Kamera und Galerie, Export und Import unter „Einstellungen“, Zutaten, Vorlagen und Barcode mit Offline-Fall. Außerdem lokale Erinnerungen und ausblendbare Kategorien. Die App ist seit 2026-12-28 auf dem moto g85 im Einsatz: Dort liegen echte Daten, Tests laufen nur im Emulator (`adb -s emulator-…`, nie `-d`). Als Nächstes Etappe 6 („Alltagstest“). Noch offen: eigene Symptome umbenennen und löschen.
 
 ## Befehle
 
@@ -39,6 +39,7 @@ npm run apk               # signierte APK nach dist/lassie.apk; setzt JDK und SD
 - `src/db/settings.ts`: Einstellungen des Handys, nicht Teil des Exports
 - `plugins/ohne-telemetrie.cjs`: schaltet die Nutzungsstatistik von ML Kit (Barcode-Erkennung) ab und entfernt Firebase Push. Nicht entfernen; nach Updates von `expo-camera` prüfen, ob logcat beim Scannen weiter „empty list of transport backends“ meldet
 - `src/i18n/`: Texte; `it.ts` muss alle Schlüssel aus `de.ts` haben (Test); deutsche Feldnamen kommen aus der Felddefinition
+- `assets/symbol.svg`: Vorlage des App-Symbols; die PNG-Dateien daneben sind daraus erzeugt
 - Relative Importe mit Endung `.ts`, damit `node --test` sie ohne Build findet
 
 Vor Arbeiten mit Expo-APIs die Dokumentation zur installierten SDK-Version prüfen (`expo` in `package.json`). Pakete mit `npx expo install` hinzufügen.
