@@ -13,7 +13,7 @@ import { newEntry } from './src/domain/draft.ts';
 import type { Entry, Photo } from './src/domain/model.ts';
 import { dayOf, offsetAt } from './src/domain/time.ts';
 import { templatesOf } from './src/domain/templates.ts';
-import { useTexts, type Texts } from './src/i18n/index.ts';
+import { useTexts } from './src/i18n/index.ts';
 import { removeUnusedPhotos } from './src/media/photos.ts';
 import { clearTransfer } from './src/media/transfer.ts';
 import { lookUp } from './src/net/openFoodFacts.ts';
@@ -40,18 +40,19 @@ export default function App() {
   const t = useTexts();
   return (
     <SafeAreaProvider>
-      {db ? <Main db={db} t={t} /> : <View style={styles.error}><Text style={styles.errorText}>{t.databaseError}</Text></View>}
+      {db ? <Main db={db} /> : <View style={styles.error}><Text style={styles.errorText}>{t.databaseError}</Text></View>}
       <StatusBar style="dark" />
     </SafeAreaProvider>
   );
 }
 
-function Main({ db, t }: { db: Driver; t: Texts }) {
+function Main({ db }: { db: Driver }) {
+  const [prefs, setPrefs] = useState(() => loadSettings(db));
+  const t = useTexts(prefs.language);
   const [today, setToday] = useState(currentDay);
   const [day, setDay] = useState(today);
   const [form, setForm] = useState<{ entry: Entry; photos: Photo[]; isNew: boolean } | null>(null);
   const [settings, setSettings] = useState(false);
-  const [prefs, setPrefs] = useState(() => loadSettings(db));
   const [custom, setCustom] = useState(() => loadCustomSymptoms(db));
 
   useEffect(() => clearTransfer(), []);

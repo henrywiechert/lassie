@@ -39,10 +39,11 @@ test('Update von Version 1 behält alle Daten', () => {
 
 test('Einstellungen speichern, Unlesbares ignorieren', () => {
   const db = memoryDb();
-  saveSettings(db, { hidden: [], evening: { on: true, time: '21:15' } });
+  saveSettings(db, { language: 'it', hidden: [], evening: { on: true, time: '21:15' } });
   saveSettings(db, { evening: { on: false, time: '21:15' } });
-  assert.deepEqual(loadSettings(db), { ...DEFAULTS, hidden: [], evening: { on: false, time: '21:15' } });
+  assert.deepEqual(loadSettings(db), { ...DEFAULTS, language: 'it', hidden: [], evening: { on: false, time: '21:15' } });
   db.run(`UPDATE settings SET value = '{"on":true,"time":"99:99"}' WHERE key = 'evening'`, []);
+  db.run(`UPDATE settings SET value = '"fr"' WHERE key = 'language'`, []);
   db.run(`UPDATE settings SET value = 'kaputt' WHERE key = 'hidden'`, []);
   assert.deepEqual(loadSettings(db), DEFAULTS);
 });

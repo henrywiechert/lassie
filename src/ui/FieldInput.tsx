@@ -64,7 +64,7 @@ export function FieldInput(props: Props) {
         if (typeof value !== 'string') return <Chips><Chip label={t.endNow} selected={false} onPress={() => onChange(now().toISOString())} /></Chips>;
         return (
           <View style={styles.row}>
-            <WallPicker wall={localTime(value, offset)} locale={t.locale} today={today} onPick={(w) => onChange(new Date(w.getTime() - offset * 60_000).toISOString())} />
+            <WallPicker wall={localTime(value, offset)} t={t} today={today} onPick={(w) => onChange(new Date(w.getTime() - offset * 60_000).toISOString())} />
             <Button label={t.clear} onPress={() => onChange(null)} />
           </View>
         );

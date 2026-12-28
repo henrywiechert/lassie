@@ -14,10 +14,13 @@ import { Button, Chip, Chips, IconButton, colors, pickWall } from './parts.tsx';
 /** Kurz warten, damit die Fortschrittsanzeige sichtbar wird, bevor die Arbeit beginnt. */
 const settle = () => new Promise<void>((resolve) => setTimeout(resolve, 60));
 
+/** Sprachen stehen in ihrer eigenen Sprache da, damit man sie immer wiederfindet. */
+const LANGUAGES: [Settings['language'], string | null][] = [['auto', null], ['de', 'Deutsch'], ['it', 'Italiano']];
+
 type Props = { db: Driver; t: Texts; settings: Settings; onChange: (part: Partial<Settings>) => void; onClose: () => void };
 
 export function SettingsScreen({ db, t, settings, onChange, onClose }: Props) {
-  const { hidden, evening, afterMeal } = settings;
+  const { language, hidden, evening, afterMeal } = settings;
   const [allowed, setAllowed] = useState(true);
   const [refused, setRefused] = useState(false); // gerade eben abgelehnt
   const [busy, setBusy] = useState(false);
@@ -70,13 +73,20 @@ export function SettingsScreen({ db, t, settings, onChange, onClose }: Props) {
         {busy ? <ActivityIndicator color={colors.accent} style={styles.busy} /> : null}
       </View>
       <ScrollView contentContainerStyle={[styles.content, { paddingBottom: insets.bottom + 24 }]}>
+        <Section title={t.language} help={t.languageHelp}>
+          <Chips>
+            {LANGUAGES.map(([value, label]) => (
+              <Chip key={value} label={label ?? t.languageAuto} selected={language === value} onPress={() => onChange({ language: value })} />
+            ))}
+          </Chips>
+        </Section>
         <Section title={t.reminders} help={t.remindersHelp}>
           <SwitchRow label={t.evening} on={evening.on} onChange={(on) => switchReminder(on, { evening: { ...evening, on } })} />
           {evening.on ? (
             <Chips>
               <Button
                 outlined label={evening.time}
-                onPress={() => pickWall('time', new Date(`2000-01-01T${evening.time}:00.000Z`), (w) => onChange({ evening: { on: true, time: w.toISOString().slice(11, 16) } }))}
+                onPress={() => pickWall(t, 'time', new Date(`2000-01-01T${evening.time}:00.000Z`), (w) => onChange({ evening: { on: true, time: w.toISOString().slice(11, 16) } }))}
               />
             </Chips>
           ) : null}

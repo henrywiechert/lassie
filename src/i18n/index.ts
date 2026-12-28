@@ -4,5 +4,8 @@ import { it } from './it.ts';
 
 export type { Texts };
 
-/** Folgt der Handysprache: Italienisch, sonst Deutsch. */
-export const useTexts = (): Texts => (useLocales()[0]?.languageCode === 'it' ? it : de);
+/** Gewählte Sprache; bei 'auto' die Handysprache, wenn sie Italienisch ist, sonst Deutsch. */
+export function useTexts(choice: 'auto' | 'de' | 'it' = 'auto'): Texts {
+  const phone = useLocales()[0]?.languageCode;
+  return (choice === 'auto' ? phone : choice) === 'it' ? it : de;
+}

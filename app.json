@@ -75,7 +75,8 @@
           "color": "#4B2A55"
         }
       ],
-      "./plugins/ohne-telemetrie.cjs"
+      "./plugins/ohne-telemetrie.cjs",
+      "./plugins/farben.cjs"
     ]
   }
 }

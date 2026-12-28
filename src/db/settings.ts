@@ -3,18 +3,21 @@ import type { Driver } from './driver.ts';
 
 /** Einstellungen dieses Handys; sie sind nicht Teil des Exports. */
 export type Settings = {
+  language: 'auto' | 'de' | 'it'; // auto = Handysprache
   hidden: EntryType[];
   evening: { on: boolean; time: string }; // 'HH:MM'
   afterMeal: { on: boolean; minutes: number };
 };
 
 export const DEFAULTS: Settings = {
+  language: 'auto',
   hidden: ['cycle'],
   evening: { on: false, time: '20:30' },
   afterMeal: { on: false, minutes: 120 },
 };
 
 const VALID: { [K in keyof Settings]: (v: any) => boolean } = {
+  language: (v) => ['auto', 'de', 'it'].includes(v),
   hidden: (v) => Array.isArray(v) && v.every((t) => ENTRY_TYPES.includes(t)),
   evening: (v) => typeof v?.on === 'boolean' && /^([01]\d|2[0-3]):[0-5]\d$/.test(v.time),
   afterMeal: (v) => typeof v?.on === 'boolean' && Number.isInteger(v.minutes) && v.minutes > 0,

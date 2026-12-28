@@ -30,7 +30,7 @@ export function DayScreen({ day, today, entries, photos, custom, hidden, t, onDa
         <IconButton icon="‹" spoken={t.previousDay} onPress={() => onDay(shiftDay(day, -1))} />
         <Pressable
           style={styles.day} accessibilityRole="button" accessibilityHint={t.pickDay}
-          onPress={() => pickWall('date', wall, (w) => onDay(w.toISOString().slice(0, 10)), new Date(today))}
+          onPress={() => pickWall(t, 'date', wall, (w) => onDay(w.toISOString().slice(0, 10)), new Date(today))}
         >
           {name ? <Text style={styles.dayName}>{name}</Text> : null}
           <Text style={name ? styles.date : styles.dayName}>{formatDay(wall, t.locale)}</Text>
@@ -42,7 +42,7 @@ export function DayScreen({ day, today, entries, photos, custom, hidden, t, onDa
           <Button key={type} style={styles.action} kind="primary" label={type === 'meal' ? t.addMeal : t.labels.types[type]} onPress={() => onNew(type)} />
         ))}
         {more ? shown(OTHER).map((type) => (
-          <Button key={type} style={styles.small} outlined label={t.labels.types[type]} onPress={() => onNew(type)} />
+          <Button key={type} style={styles.small} kind="soft" label={t.labels.types[type]} onPress={() => onNew(type)} />
         )) : null}
         {shown(OTHER).length ? <Button style={styles.small} outlined label={more ? t.less : t.more} onPress={() => setMore(!more)} /> : null}
       </View>

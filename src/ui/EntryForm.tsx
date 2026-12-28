@@ -108,7 +108,7 @@ export function EntryForm({ initial, initialPhotos, isNew, t, custom, onSave, on
         <View style={field.field}>
           <Text style={field.label}>{entry.type === 'symptom' ? t.start : entry.type === 'sleep' ? t.wokeUp : t.time}</Text>
           <WallPicker
-            wall={localTime(entry.occurredAt, entry.utcOffsetMinutes)} locale={t.locale}
+            wall={localTime(entry.occurredAt, entry.utcOffsetMinutes)} t={t}
             today={localTime(now().toISOString(), entry.utcOffsetMinutes)} onPick={(wall) => setEntry((e) => withLocalTime(e, wall))}
           />
           {suggestedWall && differs ? (

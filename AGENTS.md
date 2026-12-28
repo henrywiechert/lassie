@@ -39,6 +39,7 @@ npm run apk               # signierte APK nach dist/lassie.apk; setzt JDK und SD
 - `src/db/settings.ts`: Einstellungen des Handys, nicht Teil des Exports
 - `plugins/ohne-telemetrie.cjs`: schaltet die Nutzungsstatistik von ML Kit (Barcode-Erkennung) ab und entfernt Firebase Push. Nicht entfernen; nach Updates von `expo-camera` prüfen, ob logcat beim Scannen weiter „empty list of transport backends“ meldet
 - `src/i18n/`: Texte; `it.ts` muss alle Schlüssel aus `de.ts` haben (Test); deutsche Feldnamen kommen aus der Felddefinition
+- Farben: Palette des Symbols in `src/ui/parts.tsx` (`colors`), Android-Dialoge in `plugins/farben.cjs`; nur heller Modus
 - `assets/symbol.svg`: Vorlage des App-Symbols; die PNG-Dateien daneben sind daraus erzeugt
 - Relative Importe mit Endung `.ts`, damit `node --test` sie ohne Build findet
 
