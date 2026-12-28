@@ -13,7 +13,7 @@ Lassie ist eine Handy-App für Menschen mit Beschwerden, aber ohne Diagnose. Sie
 
 ## Stand
 
-Etappen 1 bis 3 sind umgesetzt: Datenmodell, Tagesansicht, Formulare für Essen, Befinden, Symptom und Stuhlgang, Bearbeiten, Nachtragen, Löschen, Fotos aus Kamera und Galerie, Export und Import unter „Einstellungen“. Als Nächstes Etappe 4 („Zutaten und Barcode“).
+Etappen 1 bis 4 sind umgesetzt: Datenmodell, Tagesansicht, Formulare für Essen, Befinden, Symptom und Stuhlgang, Bearbeiten, Nachtragen, Löschen, Fotos aus Kamera und Galerie, Export und Import unter „Einstellungen“, Zutaten, Vorlagen und Barcode mit Offline-Fall. Als Nächstes Etappe 5 („Kontext und Erinnerungen“).
 
 ## Befehle
 
@@ -34,6 +34,8 @@ npm run apk               # signierte APK nach dist/lassie.apk; setzt JDK und SD
 - `src/db/`: Migrationen (veröffentlichte nie ändern), Lesen, Zusammenführen
 - `src/export/`: ZIP, CSV, Excel, Zeitachse; die ZIP wird stückweise geschrieben und gelesen, nie alle Fotos auf einmal laden
 - `src/media/`: Fotos (verkleinert, ohne Metadaten) unter `photos/<id>.jpg` im App-Speicher; Export- und Importdateien. Unbenutzte Fotodateien werden gelöscht, sobald kein Formular und keine Einstellungen offen sind
+- `src/net/`: Abfrage bei Open Food Facts; ohne Netz bleibt ein Produkt `pending` und wird nachgeschlagen, sobald kein Formular offen ist
+- `plugins/ohne-telemetrie.cjs`: schaltet die Nutzungsstatistik von ML Kit (Barcode-Erkennung) ab. Nicht entfernen; nach Updates von `expo-camera` prüfen, ob logcat beim Scannen weiter „empty list of transport backends“ meldet
 - `src/i18n/`: Texte; `it.ts` muss alle Schlüssel aus `de.ts` haben (Test); deutsche Feldnamen kommen aus der Felddefinition
 - Relative Importe mit Endung `.ts`, damit `node --test` sie ohne Build findet
 
@@ -65,6 +67,8 @@ export PATH="$JAVA_HOME/bin:$ANDROID_HOME/platform-tools:$ANDROID_HOME/emulator:
 ```
 
 Emulator passend zum Zielgerät: `emulator -avd moto_g85_API_35` (Android 15, 1080 × 2400, 400 dpi).
+
+Scannen im Emulator testen: mit `-camera-back virtualscene` starten, dann `adb emu virtualscene-image wall <bild.png>` und bei offenem Scanner `adb emu automation play $ANDROID_HOME/emulator/resources/macros/Walk_to_image_room`.
 
 ## Testdaten
 

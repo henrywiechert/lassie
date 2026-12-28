@@ -5,13 +5,13 @@ import { photoUri, type PhotoSource } from '../media/photos.ts';
 import { styles as field } from './FieldInput.tsx';
 import { Button, colors } from './parts.tsx';
 
-type Props = { ids: string[]; busy: boolean; t: Texts; onAdd: (source: PhotoSource) => void; onRemove: (id: string) => void };
+type Props = { ids: string[]; busy: boolean; t: Texts; onAdd: (source: PhotoSource) => void; onRemove: (id: string) => void; onScan?: () => void };
 
-export function PhotoInput({ ids, busy, t, onAdd, onRemove }: Props) {
+export function PhotoInput({ ids, busy, t, onAdd, onRemove, onScan }: Props) {
   const [open, setOpen] = useState<string | null>(null);
   return (
     <View style={field.field}>
-      <Text style={field.label}>{t.photos}</Text>
+      <Text style={field.label}>{onScan ? t.photosAndBarcode : t.photos}</Text>
       <View style={field.row}>
         {ids.map((id) => (
           <Pressable key={id} accessibilityRole="imagebutton" accessibilityLabel={t.showPhoto} onPress={() => setOpen(id)}>
@@ -21,6 +21,7 @@ export function PhotoInput({ ids, busy, t, onAdd, onRemove }: Props) {
         {busy ? <ActivityIndicator color={colors.accent} size="large" /> : null}
         <Button outlined label={t.camera} disabled={busy} onPress={() => onAdd('camera')} />
         <Button outlined label={t.gallery} disabled={busy} onPress={() => onAdd('gallery')} />
+        {onScan ? <Button outlined label="Barcode" disabled={busy} onPress={onScan} /> : null}
       </View>
       <Modal visible={open !== null} animationType="fade" statusBarTranslucent navigationBarTranslucent onRequestClose={() => setOpen(null)}>
         <View style={styles.viewer}>

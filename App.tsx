@@ -1,20 +1,23 @@
 import { randomUUID } from 'expo-crypto';
 import { getCalendars } from 'expo-localization';
 import { StatusBar } from 'expo-status-bar';
-import { useEffect, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { Alert, AppState, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 import type { Driver } from './src/db/driver.ts';
 import { openLassieDb } from './src/db/expo.ts';
-import { addCustomSymptom, deleteEntry, loadCustomSymptoms, loadDay, photoIds, saveEntry } from './src/db/repository.ts';
+import { addCustomSymptom, deleteEntry, loadCustomSymptoms, loadDay, ownProduct, photoIds, recentMeals, saveEntry, usedIngredients } from './src/db/repository.ts';
 import { newEntry } from './src/domain/draft.ts';
 import type { Entry, Photo } from './src/domain/model.ts';
 import { dayOf, offsetAt } from './src/domain/time.ts';
+import { templatesOf } from './src/domain/templates.ts';
 import { useTexts, type Texts } from './src/i18n/index.ts';
 import { removeUnusedPhotos } from './src/media/photos.ts';
 import { clearTransfer } from './src/media/transfer.ts';
+import { lookUp } from './src/net/openFoodFacts.ts';
+import { resolvePending } from './src/net/pending.ts';
 import { DayScreen } from './src/ui/DayScreen.tsx';
-import { EntryForm } from './src/ui/EntryForm.tsx';
+import { EntryForm, type MealHelp } from './src/ui/EntryForm.tsx';
 import { SettingsScreen } from './src/ui/SettingsScreen.tsx';
 
 function openDb(): Driver | null {
@@ -60,6 +63,33 @@ function Main({ db, t }: { db: Driver; t: Texts }) {
     }
   }, [db, idle]);
 
+  // Offline gescannte Produkte nachschlagen: beim Start, bei Rückkehr in die App, nach jedem Formular und jede Minute.
+  const idleNow = useRef(idle);
+  idleNow.current = idle;
+  const [, redraw] = useState(0);
+  const language = t.locale.slice(0, 2);
+  useEffect(() => {
+    if (!idle) return;
+    const check = () => {
+      resolvePending(db, (code) => lookUp(code, language), () => idleNow.current)
+        .then((changed) => changed && redraw((n) => n + 1))
+        .catch(console.error);
+    };
+    check();
+    const listener = AppState.addEventListener('change', (state) => state === 'active' && check());
+    const timer = setInterval(check, 60_000);
+    return () => {
+      listener.remove();
+      clearInterval(timer);
+    };
+  }, [db, idle, language]);
+
+  const meals = useMemo<MealHelp>(() => ({
+    templates: form?.isNew && form.entry.type === 'meal' ? templatesOf(recentMeals(db)) : [],
+    ingredients: form?.entry.type === 'meal' ? usedIngredients(db) : [],
+    ownProduct: (barcode) => ownProduct(db, barcode),
+  }), [db, form]);
+
   // Nach Mitternacht springt die Ansicht mit, wenn sie auf „Heute“ stand.
   useEffect(() => {
     const refresh = () => {
@@ -100,7 +130,7 @@ function Main({ db, t }: { db: Driver; t: Texts }) {
   if (form) {
     return (
       <EntryForm
-        initial={form.entry} initialPhotos={form.photos} isNew={form.isNew} t={t} custom={custom} onSave={save} onClose={() => setForm(null)}
+        initial={form.entry} initialPhotos={form.photos} isNew={form.isNew} t={t} custom={custom} meals={meals} onSave={save} onClose={() => setForm(null)}
         onDelete={() => attempt(() => deleteEntry(db, form.entry.id))} onAddSymptom={addSymptom}
       />
     );

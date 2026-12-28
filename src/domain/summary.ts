@@ -28,6 +28,9 @@ export function summaryOf(e: Entry, t: Texts, custom: CustomSymptom[]): string {
       }
     }
   });
+  parts.push(...e.products.map((p) => p.name ?? `Barcode ${p.barcode}`));
+  const own = e.ingredients.filter((i) => i.productId === null).map((i) => i.name).join(', ');
+  if (own) parts.push(own);
   if (e.note) parts.push(e.note);
   return parts.join(' · ');
 }

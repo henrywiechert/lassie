@@ -1,4 +1,5 @@
 import { validate, type CustomSymptom, type Dataset, type Entry, type Photo, type Value } from '../domain/model.ts';
+import { withLookup, type Lookup } from '../domain/products.ts';
 import { fieldsOf, type EntryType, type Field } from '../domain/schema.ts';
 import { shiftDay } from '../domain/time.ts';
 import { transaction, type Driver, type Param } from './driver.ts';
@@ -102,6 +103,37 @@ export function loadDay(db: Driver, day: string): { entries: Entry[]; photos: Ph
     entries: readEntries(db, where, params),
     photos: db.all(`SELECT * FROM photos WHERE entry_id IN (SELECT id FROM entries ${where}) ORDER BY rowid`, params).map(toPhoto),
   };
+}
+
+/** Die letzten Mahlzeiten als Grundlage für Vorlagen. */
+export const recentMeals = (db: Driver, limit = 300): Entry[] =>
+  readEntries(db, `WHERE id IN (SELECT id FROM entries WHERE type = 'meal' ORDER BY occurred_at DESC LIMIT ?)`, [limit]);
+
+/** Selbst eingegebene Zutaten, häufigste zuerst. */
+export const usedIngredients = (db: Driver, limit = 200): string[] =>
+  db.all(
+    `SELECT name FROM ingredients WHERE product_id IS NULL GROUP BY name COLLATE NOCASE ORDER BY COUNT(*) DESC, name LIMIT ?`, [limit],
+  ).map((r) => String(r.name));
+
+/** Früher von Hand ergänzte Angaben zu einem Produkt, das die Datenbank nicht kennt. */
+export function ownProduct(db: Driver, barcode: string): { name: string | null; ingredientsText: string | null } | null {
+  const row = db.all(
+    `SELECT p.name, p.ingredients_text FROM products p JOIN entries e ON e.id = p.entry_id
+     WHERE p.barcode = ? AND p.status = 'unknown' AND (p.name IS NOT NULL OR p.ingredients_text IS NOT NULL)
+     ORDER BY e.updated_at DESC LIMIT 1`, [barcode],
+  )[0];
+  return row ? { name: row.name as string | null, ingredientsText: row.ingredients_text as string | null } : null;
+}
+
+export const pendingBarcodes = (db: Driver): string[] =>
+  db.all(`SELECT DISTINCT barcode FROM products WHERE status = 'pending'`).map((r) => String(r.barcode));
+
+export function resolveBarcode(db: Driver, barcode: string, result: Lookup, now: Date): void {
+  const where = `WHERE id IN (SELECT entry_id FROM products WHERE barcode = ? AND status = 'pending')`;
+  for (const e of readEntries(db, where, [barcode])) {
+    const photos = db.all('SELECT * FROM photos WHERE entry_id = ? ORDER BY rowid', [e.id]).map(toPhoto);
+    saveEntry(db, { ...withLookup(e, barcode, result), updatedAt: now.toISOString() }, photos);
+  }
 }
 
 export const photoIds = (db: Driver): Set<string> => new Set(db.all('SELECT id FROM photos').map((p) => String(p.id)));

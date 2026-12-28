@@ -1,30 +1,61 @@
+import { randomUUID } from 'expo-crypto';
 import { useEffect, useState } from 'react';
 import { Alert, BackHandler, KeyboardAvoidingView, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { problemOf, withLocalTime } from '../domain/draft.ts';
 import type { CustomSymptom, Entry, Photo } from '../domain/model.ts';
+import { withIngredients, withLookup, withProduct } from '../domain/products.ts';
 import { fieldsOf } from '../domain/schema.ts';
+import { fromTemplate, type Template } from '../domain/templates.ts';
 import { localTime, offsetAt } from '../domain/time.ts';
 import type { Texts } from '../i18n/index.ts';
+import { lookUp } from '../net/openFoodFacts.ts';
 import { pickPhotos, type PhotoSource } from '../media/photos.ts';
 import { FieldInput, styles as field } from './FieldInput.tsx';
+import { IngredientInput, ProductInput, TemplateInput } from './MealInput.tsx';
 import { PhotoInput } from './PhotoInput.tsx';
 import { Button, IconButton, WallPicker, colors, formatDay } from './parts.tsx';
+import { Scanner } from './Scanner.tsx';
 
 type Props = {
   initial: Entry; initialPhotos: Photo[]; isNew: boolean; t: Texts; custom: CustomSymptom[];
   onSave: (entry: Entry, photos: Photo[]) => void; onDelete: () => void; onClose: () => void; onAddSymptom: (name: string) => string;
+  meals: MealHelp;
+};
+
+/** Was das Essensformular aus früheren Einträgen weiß. */
+export type MealHelp = {
+  templates: Template[]; ingredients: string[];
+  ownProduct: (barcode: string) => { name: string | null; ingredientsText: string | null } | null;
 };
 
 const now = () => new Date();
 
-export function EntryForm({ initial, initialPhotos, isNew, t, custom, onSave, onDelete, onClose, onAddSymptom }: Props) {
+export function EntryForm({ initial, initialPhotos, isNew, t, custom, onSave, onDelete, onClose, onAddSymptom, meals }: Props) {
   const [entry, setEntry] = useState(initial);
   const [photos, setPhotos] = useState(initialPhotos);
   const [busy, setBusy] = useState(false);
   const [suggested, setSuggested] = useState<string | null>(null); // Aufnahmezeit eines Galeriefotos
+  const [typed, setTyped] = useState(''); // noch nicht hinzugefügte Zutat; zählt beim Speichern mit
+  const [scanning, setScanning] = useState(false);
   const insets = useSafeAreaInsets();
-  const problem = problemOf(entry, photos.length, now());
+  const result = withIngredients(entry, typed);
+  const problem = problemOf(result, photos.length, now());
+
+  const addProduct = async (barcode: string) => {
+    setScanning(false);
+    const product = {
+      id: randomUUID(), barcode, name: null, brand: null, ingredientsText: null, status: 'pending' as const, scannedAt: now().toISOString(),
+    };
+    setEntry((e) => withProduct(e, product, 'product'));
+    const found = await lookUp(barcode, t.locale.slice(0, 2));
+    const own = found.status === 'unknown' ? meals.ownProduct(barcode) : null;
+    setEntry((e) => {
+      const next = withLookup(e, barcode, found);
+      const added = next.products.find((p) => p.id === product.id);
+      return own && added ? withProduct(next, { ...added, ...own }, 'manual') : next;
+    });
+  };
 
   const addPhotos = async (source: PhotoSource) => {
     setBusy(true);
@@ -49,7 +80,7 @@ export function EntryForm({ initial, initialPhotos, isNew, t, custom, onSave, on
 
   const ask = (question: string, action: string, run: () => void) =>
     Alert.alert(question, undefined, [{ text: t.cancel, style: 'cancel' }, { text: action, style: 'destructive', onPress: run }]);
-  const close = () => (entry === initial && photos === initialPhotos ? onClose() : ask(t.discardQuestion, t.discard, onClose));
+  const close = () => (result === initial && photos === initialPhotos ? onClose() : ask(t.discardQuestion, t.discard, onClose));
 
   useEffect(() => {
     const listener = BackHandler.addEventListener('hardwareBackPress', () => {
@@ -60,7 +91,10 @@ export function EntryForm({ initial, initialPhotos, isNew, t, custom, onSave, on
   });
 
   const photoInput = (
-    <PhotoInput ids={photos.map((p) => p.id)} busy={busy} t={t} onAdd={addPhotos} onRemove={(id) => setPhotos((p) => p.filter((x) => x.id !== id))} />
+    <PhotoInput
+      ids={photos.map((p) => p.id)} busy={busy} t={t} onAdd={addPhotos} onRemove={(id) => setPhotos((p) => p.filter((x) => x.id !== id))}
+      onScan={entry.type === 'meal' ? () => setScanning(true) : undefined}
+    />
   );
 
   return (
@@ -84,14 +118,20 @@ export function EntryForm({ initial, initialPhotos, isNew, t, custom, onSave, on
             />
           ) : null}
         </View>
+        {isNew && entry.type === 'meal' && meals.templates.length && entry.data === initial.data && result.ingredients === initial.ingredients && !entry.products.length ? (
+          <TemplateInput templates={meals.templates} t={t} onPick={(x) => setEntry((e) => fromTemplate(e, x))} />
+        ) : null}
         {entry.type === 'meal' ? photoInput : null}
+        {entry.products.length ? <ProductInput entry={entry} t={t} onChange={setEntry} /> : null}
         {fieldsOf(entry.type).map((f) => (
           <FieldInput
             key={f.name} field={f} entry={entry} t={t} custom={custom} now={now} onAddSymptom={onAddSymptom}
             onChange={(value) => setEntry((e) => ({ ...e, data: { ...e.data, [f.name]: value } }))}
           />
         ))}
-        {entry.type === 'meal' ? null : photoInput}
+        {entry.type === 'meal' ? (
+          <IngredientInput entry={entry} known={meals.ingredients} typed={typed} t={t} onTyped={setTyped} onChange={setEntry} />
+        ) : photoInput}
         <View style={field.field}>
           <Text style={field.label}>{t.note}</Text>
           <TextInput style={field.text} accessibilityLabel={t.note} multiline value={entry.note ?? ''} onChangeText={(v) => setEntry((e) => ({ ...e, note: v || null }))} />
@@ -99,8 +139,9 @@ export function EntryForm({ initial, initialPhotos, isNew, t, custom, onSave, on
       </ScrollView>
       <View style={[styles.footer, { paddingBottom: insets.bottom + 12 }]}>
         {problem ? <Text style={styles.problem}>{t.problems[problem]}</Text> : null}
-        <Button label={t.save} kind="primary" disabled={problem !== null || busy} onPress={() => onSave(entry, photos)} />
+        <Button label={t.save} kind="primary" disabled={problem !== null || busy} onPress={() => onSave(result, photos)} />
       </View>
+      {scanning ? <Scanner t={t} onCode={addProduct} onClose={() => setScanning(false)} /> : null}
     </KeyboardAvoidingView>
   );
 }

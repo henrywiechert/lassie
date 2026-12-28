@@ -37,9 +37,18 @@
         "expo-image-picker",
         {
           "microphonePermission": false,
-          "cameraPermission": "Lassie braucht die Kamera, um Mahlzeiten und Beschwerden zu fotografieren."
+          "cameraPermission": "Lassie braucht die Kamera, um Mahlzeiten und Beschwerden zu fotografieren und Barcodes zu lesen."
         }
-      ]
+      ],
+      [
+        "expo-camera",
+        {
+          "cameraPermission": "Lassie braucht die Kamera, um Mahlzeiten und Beschwerden zu fotografieren und Barcodes zu lesen.",
+          "microphonePermission": false,
+          "recordAudioAndroid": false
+        }
+      ],
+      "./plugins/ohne-telemetrie.cjs"
     ]
   }
 }
