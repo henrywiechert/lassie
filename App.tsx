@@ -182,7 +182,7 @@ function Main({ db }: { db: Driver }) {
   const { entries, photos } = loadDay(db, day);
   return (
     <DayScreen
-      day={day} today={today} entries={entries} photos={photos} custom={custom} hidden={prefs.hidden} t={t} onDay={setDay}
+      day={day} today={today} entries={entries} photos={photos} custom={custom} settings={prefs} t={t} onDay={setDay}
       onNew={(type) => setForm({ entry: newEntry(randomUUID(), type, day, new Date(), zone()), photos: [], isNew: true })}
       onOpen={(entry) => setForm({ entry, photos: photos.filter((p) => p.entryId === entry.id), isNew: false })}
       onSettings={() => setSettings(true)}

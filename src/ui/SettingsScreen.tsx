@@ -2,17 +2,19 @@ import { useEffect, useState, type ReactNode } from 'react';
 import { ActivityIndicator, Alert, AppState, BackHandler, ScrollView, StyleSheet, Switch, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import type { Driver } from '../db/driver.ts';
-import type { Settings } from '../db/settings.ts';
+import { placeOf, withPlace, type Place, type Settings } from '../db/settings.ts';
+import { ENTRY_TYPES } from '../domain/schema.ts';
 import { ArchiveError } from '../export/archive.ts';
 import { ZipError } from '../export/zip.ts';
 import type { Texts } from '../i18n/index.ts';
 import { importArchive, saveExport, shareExport, type ExportResult } from '../media/transfer.ts';
 import { allowReminders, remindersAllowed } from '../reminders/notifications.ts';
-import { MAIN, OTHER } from './DayScreen.tsx';
 import { Button, Chip, Chips, IconButton, colors, pickWall } from './parts.tsx';
 
 /** Kurz warten, damit die Fortschrittsanzeige sichtbar wird, bevor die Arbeit beginnt. */
 const settle = () => new Promise<void>((resolve) => setTimeout(resolve, 60));
+
+const PLACES: Place[] = ['big', 'more', 'off'];
 
 /** Sprachen stehen in ihrer eigenen Sprache da, damit man sie immer wiederfindet. */
 const LANGUAGES: [Settings['language'], string | null][] = [['auto', null], ['de', 'Deutsch'], ['it', 'Italiano']];
@@ -20,7 +22,7 @@ const LANGUAGES: [Settings['language'], string | null][] = [['auto', null], ['de
 type Props = { db: Driver; t: Texts; settings: Settings; onChange: (part: Partial<Settings>) => void; onClose: () => void };
 
 export function SettingsScreen({ db, t, settings, onChange, onClose }: Props) {
-  const { language, hidden, evening, afterMeal } = settings;
+  const { language, evening, afterMeal } = settings;
   const [allowed, setAllowed] = useState(true);
   const [refused, setRefused] = useState(false); // gerade eben abgelehnt
   const [busy, setBusy] = useState(false);
@@ -101,14 +103,17 @@ export function SettingsScreen({ db, t, settings, onChange, onClose }: Props) {
           {(allowed || !(evening.on || afterMeal.on)) && !refused ? null : <Text style={styles.warning}>{t.remindersDenied}</Text>}
         </Section>
         <Section title={t.categories} help={t.categoriesHelp}>
-          <Chips>
-            {[...MAIN, ...OTHER].map((type) => (
-              <Chip
-                key={type} label={t.labels.types[type]} selected={!hidden.includes(type)}
-                onPress={() => onChange({ hidden: hidden.includes(type) ? hidden.filter((x) => x !== type) : [...hidden, type] })}
-              />
-            ))}
-          </Chips>
+          {ENTRY_TYPES.map((type) => (
+            <View key={type} style={styles.placeRow}>
+              <Text style={styles.placeLabel}>{t.labels.types[type]}</Text>
+              {PLACES.map((place) => (
+                <Chip
+                  key={place} label={t.places[place]} spoken={`${t.labels.types[type]}: ${t.places[place]}`}
+                  selected={placeOf(type, settings) === place} onPress={() => onChange(withPlace(type, place, settings))}
+                />
+              ))}
+            </View>
+          ))}
         </Section>
         <Section title={t.export} help={t.exportHelp}>
           <Text style={styles.warning}>{t.exportWarning}</Text>
@@ -152,6 +157,8 @@ const styles = StyleSheet.create({
   content: { padding: 16, gap: 32 },
   section: { gap: 12 },
   sectionTitle: { fontSize: 19, fontWeight: '700', color: colors.text },
+  placeRow: { flexDirection: 'row', alignItems: 'center', gap: 6 },
+  placeLabel: { flex: 1, fontSize: 17, color: colors.text },
   switchRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', minHeight: 48 },
   switchLabel: { fontSize: 17, color: colors.text },
   help: { fontSize: 16, lineHeight: 23, color: colors.muted },

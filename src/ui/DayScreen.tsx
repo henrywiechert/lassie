@@ -1,26 +1,24 @@
 import { useState } from 'react';
 import { FlatList, Image, Pressable, StyleSheet, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { placeOf, type Place, type Settings } from '../db/settings.ts';
 import type { CustomSymptom, Entry, Photo } from '../domain/model.ts';
-import type { EntryType } from '../domain/schema.ts';
+import { ENTRY_TYPES, type EntryType } from '../domain/schema.ts';
 import { summaryOf } from '../domain/summary.ts';
 import { clockOf, shiftDay } from '../domain/time.ts';
 import type { Texts } from '../i18n/index.ts';
 import { photoUri } from '../media/photos.ts';
 import { Button, IconButton, colors, formatDay, pickWall } from './parts.tsx';
 
-export const MAIN: EntryType[] = ['meal', 'wellbeing', 'symptom', 'stool'];
-export const OTHER: EntryType[] = ['medication', 'sleep', 'stress', 'cycle', 'activity', 'note'];
-
 type Props = {
-  day: string; today: string; entries: Entry[]; photos: Photo[]; custom: CustomSymptom[]; hidden: EntryType[]; t: Texts;
+  day: string; today: string; entries: Entry[]; photos: Photo[]; custom: CustomSymptom[]; settings: Settings; t: Texts;
   onDay: (day: string) => void; onNew: (type: EntryType) => void; onOpen: (entry: Entry) => void; onSettings: () => void;
 };
 
-export function DayScreen({ day, today, entries, photos, custom, hidden, t, onDay, onNew, onOpen, onSettings }: Props) {
+export function DayScreen({ day, today, entries, photos, custom, settings, t, onDay, onNew, onOpen, onSettings }: Props) {
   const [more, setMore] = useState(false);
   const insets = useSafeAreaInsets();
-  const shown = (types: EntryType[]) => types.filter((type) => !hidden.includes(type));
+  const at = (place: Place) => ENTRY_TYPES.filter((type) => placeOf(type, settings) === place);
   const wall = new Date(day);
   const thumb = (id: string) => photos.find((p) => p.entryId === id)?.id;
   const name = day === today ? t.today : day === shiftDay(today, -1) ? t.yesterday : null;
@@ -37,19 +35,23 @@ export function DayScreen({ day, today, entries, photos, custom, hidden, t, onDa
         </Pressable>
         <IconButton icon="›" spoken={t.nextDay} disabled={day >= today} onPress={() => onDay(shiftDay(day, 1))} />
       </View>
-      <View style={styles.actions}>
-        {shown(MAIN).map((type) => (
-          <Button key={type} style={styles.action} kind="primary" label={type === 'meal' ? t.addMeal : t.labels.types[type]} onPress={() => onNew(type)} />
-        ))}
-        {more ? shown(OTHER).map((type) => (
-          <Button key={type} style={styles.small} kind="soft" label={t.labels.types[type]} onPress={() => onNew(type)} />
-        )) : null}
-        {shown(OTHER).length ? <Button style={styles.small} outlined label={more ? t.less : t.more} onPress={() => setMore(!more)} /> : null}
-      </View>
-      {day === today ? null : <Button label={`→ ${t.today}`} onPress={() => onDay(today)} />}
       {/* Neueste oben, damit ein gerade gespeicherter Eintrag sichtbar ist. */}
       <FlatList
         data={[...entries].reverse()} keyExtractor={(e) => e.id} contentContainerStyle={[styles.list, { paddingBottom: 16 }]}
+        ListHeaderComponent={(
+          <>
+          <View style={styles.actions}>
+            {at('big').map((type) => (
+              <Button key={type} style={styles.action} kind="primary" label={type === 'meal' ? t.addMeal : t.labels.types[type]} onPress={() => onNew(type)} />
+            ))}
+            {more ? at('more').map((type) => (
+              <Button key={type} style={styles.small} kind="soft" label={t.labels.types[type]} onPress={() => onNew(type)} />
+            )) : null}
+            {at('more').length ? <Button style={styles.small} outlined label={more ? t.less : t.more} onPress={() => setMore(!more)} /> : null}
+          </View>
+            {day === today ? null : <Button label={`→ ${t.today}`} onPress={() => onDay(today)} />}
+          </>
+        )}
         ListEmptyComponent={<Text style={styles.empty}>{t.emptyDay}</Text>}
         renderItem={({ item }) => (
           <Pressable accessibilityRole="button" style={({ pressed }) => [styles.entry, pressed && { opacity: 0.6 }]} onPress={() => onOpen(item)}>
@@ -75,7 +77,7 @@ const styles = StyleSheet.create({
   day: { flex: 1, minHeight: 48, alignItems: 'center', justifyContent: 'center' },
   dayName: { fontSize: 22, fontWeight: '700', color: colors.text },
   date: { fontSize: 15, color: colors.muted },
-  actions: { flexDirection: 'row', flexWrap: 'wrap', gap: 10, padding: 16 },
+  actions: { flexDirection: 'row', flexWrap: 'wrap', gap: 10, paddingVertical: 8 },
   action: { flexGrow: 1, flexBasis: '45%', minHeight: 72 },
   small: { flexGrow: 1, flexBasis: '45%' },
   list: { paddingHorizontal: 16, gap: 8 },

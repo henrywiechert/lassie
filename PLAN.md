@@ -56,7 +56,7 @@ Alle Einträge haben: ID, Ereigniszeit, Eingabezeit, Zeitzone, Notiz, optional F
 
 ## Bedienung
 
-1. **Start / Heute:** große Schaltflächen für Essen, Befinden, Symptom, Stuhlgang und Mehr; darunter die Zeitachse des Tages.
+1. **Start / Heute:** große Schaltflächen für Essen, Befinden, Symptom, Stuhlgang und Mehr (in den Einstellungen pro Kategorie wählbar: Groß, Mehr oder Aus); darunter die Zeitachse des Tages.
 2. **Erfassen:** Zeit steht auf „jetzt“ und ist änderbar. Speichern geht schon mit einer einzigen Angabe.
 3. **Wiederholen:** letzte und häufige Mahlzeiten mit einem Tipp übernehmen.
 4. **Verlauf:** frühere Tage ansehen, bearbeiten, nachtragen, löschen.

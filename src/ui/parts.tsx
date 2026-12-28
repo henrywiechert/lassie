@@ -27,7 +27,7 @@ export function Button({ label, onPress, kind = 'plain', disabled = false, outli
   );
 }
 
-type ChipProps = { label: string; selected: boolean; onPress: () => void; wide?: boolean };
+type ChipProps = { label: string; selected: boolean; onPress: () => void; wide?: boolean; spoken?: string };
 
 export function IconButton({ icon, spoken, onPress, disabled = false }: { icon: string; spoken: string; onPress: () => void; disabled?: boolean }) {
   return (
@@ -40,10 +40,10 @@ export function IconButton({ icon, spoken, onPress, disabled = false }: { icon: 
   );
 }
 
-export function Chip({ label, selected, onPress, wide = false }: ChipProps) {
+export function Chip({ label, selected, onPress, wide = false, spoken }: ChipProps) {
   return (
     <Pressable
-      accessibilityRole="button" accessibilityState={{ selected }} onPress={onPress}
+      accessibilityRole="button" accessibilityLabel={spoken ?? label} accessibilityState={{ selected }} onPress={onPress}
       style={[styles.chip, wide && styles.wide, selected && styles.selected]}
     >
       <Text style={[styles.chipText, selected && { color: colors.onAccent }]}>{label}</Text>

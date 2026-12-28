@@ -4,10 +4,10 @@ import { test } from 'node:test';
 import type { Driver } from '../src/db/driver.ts';
 import { MIGRATIONS, migrate } from '../src/db/migrations.ts';
 import { load, merge, recentOf } from '../src/db/repository.ts';
-import { DEFAULTS, loadSettings, saveSettings } from '../src/db/settings.ts';
+import { DEFAULTS, loadSettings, placeOf, saveSettings, withPlace } from '../src/db/settings.ts';
 import { newEntry, problemOf } from '../src/domain/draft.ts';
 import type { Entry, Value } from '../src/domain/model.ts';
-import type { EntryType } from '../src/domain/schema.ts';
+import { ENTRY_TYPES, type EntryType } from '../src/domain/schema.ts';
 import { durationText, summaryOf } from '../src/domain/summary.ts';
 import { fromTemplate, templatesOf } from '../src/domain/templates.ts';
 import { sample } from '../src/fixtures/sample.ts';
@@ -77,4 +77,19 @@ test('Vorlagen für Medikamente und Sport', () => {
   assert.deepEqual(fromTemplate(make('medication', {}), medication!).data, { name: 'Beispielpräparat', dose: 0.5, unit: 'mg' });
   const [sport] = templatesOf(recentOf(db, 'activity'));
   assert.deepEqual(fromTemplate(make('activity', {}), sport!).data, { category: 'sport', kind: 'Radfahren', duration_minutes: null, intensity: null });
+});
+
+test('Kategorien auf der Startseite verschieben', () => {
+  const start = { ...DEFAULTS };
+  assert.equal(placeOf('cycle', start), 'off');
+  assert.equal(placeOf('sleep', start), 'more');
+  let s = { ...start, ...withPlace('sleep', 'big', start) };
+  assert.deepEqual(s.big, ENTRY_TYPES.filter((t) => ['meal', 'wellbeing', 'symptom', 'stool', 'sleep'].includes(t)));
+  s = { ...s, ...withPlace('cycle', 'big', s) };
+  assert.equal(placeOf('cycle', s), 'big');
+  s = { ...s, ...withPlace('meal', 'off', s) };
+  assert.equal(placeOf('meal', s), 'off');
+  assert.ok(!s.big.includes('meal'));
+  // Bisherige Einstellung vom Handy: nur „hidden“ gespeichert
+  assert.equal(placeOf('stool', { ...DEFAULTS, hidden: ['stool'] }), 'off');
 });
