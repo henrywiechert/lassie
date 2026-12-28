@@ -1,0 +1,160 @@
+import { validate, type CustomSymptom, type Dataset, type Entry, type Photo, type Value } from '../domain/model.ts';
+import { fieldsOf, type EntryType, type Field } from '../domain/schema.ts';
+import { shiftDay } from '../domain/time.ts';
+import { transaction, type Driver, type Param } from './driver.ts';
+
+function toDb(value: Value): Param {
+  if (Array.isArray(value)) return JSON.stringify(value);
+  if (typeof value === 'boolean') return value ? 1 : 0;
+  return value;
+}
+
+function fromDb(field: Field, value: Param): Value {
+  if (value === null) return null;
+  if (field.kind === 'bool') return value === 1;
+  if (field.kind === 'multi') return JSON.parse(String(value)) as string[];
+  return value;
+}
+
+function insert(db: Driver, table: string, row: Record<string, Param>): void {
+  const columns = Object.keys(row);
+  db.run(`INSERT INTO ${table} (${columns.join(', ')}) VALUES (${columns.map(() => '?').join(', ')})`, Object.values(row));
+}
+
+function insertEntry(db: Driver, e: Entry): void {
+  insert(db, 'entries', {
+    id: e.id, type: e.type, occurred_at: e.occurredAt, recorded_at: e.recordedAt, updated_at: e.updatedAt,
+    time_zone: e.timeZone, utc_offset_minutes: e.utcOffsetMinutes, note: e.note,
+  });
+  const fields = fieldsOf(e.type);
+  if (fields.length) {
+    insert(db, `detail_${e.type}`, { entry_id: e.id, ...Object.fromEntries(fields.map((f) => [f.name, toDb(e.data[f.name]!)])) });
+  }
+  e.products.forEach((p, position) => insert(db, 'products', {
+    id: p.id, entry_id: e.id, position, barcode: p.barcode, name: p.name, brand: p.brand,
+    ingredients_text: p.ingredientsText, status: p.status, scanned_at: p.scannedAt,
+  }));
+  e.ingredients.forEach((i, position) => insert(db, 'ingredients', {
+    entry_id: e.id, position, name: i.name, source: i.source, product_id: i.productId,
+  }));
+}
+
+type Row = Record<string, Param>;
+
+/** Liest Einträge mit einer Abfrage pro Tabelle, nicht pro Eintrag. */
+function readEntries(db: Driver, where = '', params: Param[] = []): Entry[] {
+  const children = (table: string, order: string) => {
+    const byEntry = new Map<string, Row[]>();
+    for (const row of db.all(`SELECT * FROM ${table} WHERE entry_id IN (SELECT id FROM entries ${where}) ORDER BY ${order}`, params)) {
+      const id = String(row.entry_id);
+      const rows = byEntry.get(id);
+      if (rows) rows.push(row);
+      else byEntry.set(id, [row]);
+    }
+    return byEntry;
+  };
+  const rows = db.all(`SELECT * FROM entries ${where} ORDER BY occurred_at, id`, params);
+  const types = new Set(rows.map((r) => r.type as EntryType));
+  const details = new Map([...types].filter((t) => fieldsOf(t).length).map((t) => [t, children(`detail_${t}`, 'entry_id')]));
+  const ingredients = children('ingredients', 'entry_id, position');
+  const products = children('products', 'entry_id, position');
+  return rows.map((row): Entry => {
+    const id = String(row.id);
+    const type = row.type as EntryType;
+    const detail = details.get(type)?.get(id)?.[0];
+    return {
+      id, type,
+      occurredAt: String(row.occurred_at), recordedAt: String(row.recorded_at), updatedAt: String(row.updated_at),
+      timeZone: String(row.time_zone), utcOffsetMinutes: Number(row.utc_offset_minutes),
+      note: row.note as string | null,
+      data: Object.fromEntries(fieldsOf(type).map((f) => [f.name, fromDb(f, detail?.[f.name] ?? null)])),
+      ingredients: (ingredients.get(id) ?? []).map((i) => ({
+        name: String(i.name), source: i.source as 'manual' | 'product', productId: i.product_id as string | null,
+      })),
+      products: (products.get(id) ?? []).map((p) => ({
+        id: String(p.id), barcode: String(p.barcode), name: p.name as string | null, brand: p.brand as string | null,
+        ingredientsText: p.ingredients_text as string | null, status: p.status as 'pending' | 'found' | 'unknown',
+        scannedAt: String(p.scanned_at),
+      })),
+    };
+  });
+}
+
+const toPhoto = (p: Row): Photo => ({ id: String(p.id), entryId: String(p.entry_id), takenAt: p.taken_at as string | null });
+
+export function load(db: Driver): Dataset {
+  return {
+    entries: readEntries(db),
+    photos: db.all('SELECT * FROM photos ORDER BY id').map(toPhoto),
+    customSymptoms: loadCustomSymptoms(db),
+  };
+}
+
+export function loadCustomSymptoms(db: Driver): CustomSymptom[] {
+  return db.all('SELECT * FROM custom_symptoms ORDER BY id').map((s) => ({ id: String(s.id), name: String(s.name) }));
+}
+
+/** Einträge eines Tages nach Ortszeit des Ereignisses, mit ihren Fotos. */
+export function loadDay(db: Driver, day: string): { entries: Entry[]; photos: Photo[] } {
+  const where = `WHERE occurred_at >= ? AND occurred_at < ? AND date(occurred_at, utc_offset_minutes || ' minutes') = ?`;
+  const params = [shiftDay(day, -1), shiftDay(day, 2), day];
+  return {
+    entries: readEntries(db, where, params),
+    photos: db.all(`SELECT * FROM photos WHERE entry_id IN (SELECT id FROM entries ${where}) ORDER BY rowid`, params).map(toPhoto),
+  };
+}
+
+export const photoIds = (db: Driver): Set<string> => new Set(db.all('SELECT id FROM photos').map((p) => String(p.id)));
+
+/** Legt einen Eintrag samt Fotos an oder ersetzt ihn. */
+export function saveEntry(db: Driver, e: Entry, photos: Photo[]): void {
+  validate({ entries: [e], photos, customSymptoms: [] }, loadCustomSymptoms(db).map((s) => s.id));
+  transaction(db, () => replaceEntry(db, e, photos));
+}
+
+export function deleteEntry(db: Driver, id: string): void {
+  db.run('DELETE FROM entries WHERE id = ?', [id]);
+}
+
+/** Gibt die ID zurück; ein schon vorhandener Name wird nicht doppelt angelegt. */
+export function addCustomSymptom(db: Driver, id: string, name: string): string {
+  const known = loadCustomSymptoms(db).find((s) => s.name.toLowerCase() === name.toLowerCase());
+  if (known) return known.id;
+  validate({ entries: [], photos: [], customSymptoms: [{ id, name }] });
+  db.run('INSERT INTO custom_symptoms (id, name) VALUES (?, ?)', [id, name]);
+  return id;
+}
+
+function replaceEntry(db: Driver, e: Entry, photos: Photo[]): void {
+  deleteEntry(db, e.id);
+  insertEntry(db, e);
+  for (const p of photos) insert(db, 'photos', { id: p.id, entry_id: e.id, taken_at: p.takenAt });
+}
+
+export type MergeResult = { added: number; updated: number; unchanged: number };
+
+/**
+ * Führt einen Datensatz mit dem Bestand zusammen: neue IDs werden angelegt, vorhandene nur ersetzt,
+ * wenn die eingehende Fassung neuer ist. Fotos gehören zur Fassung ihres Eintrags.
+ */
+export function merge(db: Driver, set: Dataset): MergeResult {
+  validate(set, loadCustomSymptoms(db).map((s) => s.id));
+  const existing = new Map(db.all('SELECT id, updated_at FROM entries').map((r) => [String(r.id), String(r.updated_at)]));
+  const photos = new Map<string, Photo[]>();
+  for (const p of set.photos) photos.set(p.entryId, [...(photos.get(p.entryId) ?? []), p]);
+  const result = { added: 0, updated: 0, unchanged: 0 };
+  transaction(db, () => {
+    for (const s of set.customSymptoms) db.run('INSERT OR IGNORE INTO custom_symptoms (id, name) VALUES (?, ?)', [s.id, s.name]);
+    for (const e of set.entries) {
+      const before = existing.get(e.id);
+      if (before !== undefined && e.updatedAt <= before) {
+        result.unchanged++;
+        continue;
+      }
+      replaceEntry(db, e, photos.get(e.id) ?? []);
+      if (before === undefined) result.added++;
+      else result.updated++;
+    }
+  });
+  return result;
+}

@@ -1,0 +1,129 @@
+import { randomUUID } from 'expo-crypto';
+import { getCalendars } from 'expo-localization';
+import { StatusBar } from 'expo-status-bar';
+import { useEffect, useState } from 'react';
+import { Alert, AppState, StyleSheet, Text, View } from 'react-native';
+import { SafeAreaProvider } from 'react-native-safe-area-context';
+import type { Driver } from './src/db/driver.ts';
+import { openLassieDb } from './src/db/expo.ts';
+import { addCustomSymptom, deleteEntry, loadCustomSymptoms, loadDay, photoIds, saveEntry } from './src/db/repository.ts';
+import { newEntry } from './src/domain/draft.ts';
+import type { Entry, Photo } from './src/domain/model.ts';
+import { dayOf, offsetAt } from './src/domain/time.ts';
+import { useTexts, type Texts } from './src/i18n/index.ts';
+import { removeUnusedPhotos } from './src/media/photos.ts';
+import { clearTransfer } from './src/media/transfer.ts';
+import { DayScreen } from './src/ui/DayScreen.tsx';
+import { EntryForm } from './src/ui/EntryForm.tsx';
+import { SettingsScreen } from './src/ui/SettingsScreen.tsx';
+
+function openDb(): Driver | null {
+  try {
+    return openLassieDb();
+  } catch (error) {
+    console.error(error);
+    return null;
+  }
+}
+
+const zone = () => getCalendars()[0]?.timeZone ?? 'Europe/Berlin';
+const currentDay = () => dayOf(new Date().toISOString(), offsetAt(Date.now(), zone()));
+
+export default function App() {
+  const [db] = useState(openDb);
+  const t = useTexts();
+  return (
+    <SafeAreaProvider>
+      {db ? <Main db={db} t={t} /> : <View style={styles.error}><Text style={styles.errorText}>{t.databaseError}</Text></View>}
+      <StatusBar style="dark" />
+    </SafeAreaProvider>
+  );
+}
+
+function Main({ db, t }: { db: Driver; t: Texts }) {
+  const [today, setToday] = useState(currentDay);
+  const [day, setDay] = useState(today);
+  const [form, setForm] = useState<{ entry: Entry; photos: Photo[]; isNew: boolean } | null>(null);
+  const [settings, setSettings] = useState(false);
+  const [custom, setCustom] = useState(() => loadCustomSymptoms(db));
+
+  useEffect(() => clearTransfer(), []);
+
+  // Verwaiste Fotos (gelöscht, verworfen, abgebrochener Import) aufräumen, sobald nichts mehr in Arbeit ist.
+  const idle = !form && !settings;
+  useEffect(() => {
+    if (!idle) return;
+    try {
+      removeUnusedPhotos(photoIds(db));
+    } catch (error) {
+      console.error(error);
+    }
+  }, [db, idle]);
+
+  // Nach Mitternacht springt die Ansicht mit, wenn sie auf „Heute“ stand.
+  useEffect(() => {
+    const refresh = () => {
+      const next = currentDay();
+      if (next === today) return;
+      setToday(next);
+      setDay((d) => (d === today ? next : d));
+    };
+    const listener = AppState.addEventListener('change', refresh);
+    const timer = setInterval(refresh, 60_000);
+    return () => {
+      listener.remove();
+      clearInterval(timer);
+    };
+  }, [today]);
+
+  const attempt = (work: () => void) => {
+    try {
+      work();
+      setForm(null);
+    } catch (error) {
+      console.error(error);
+      Alert.alert(t.saveError);
+    }
+  };
+  const save = (entry: Entry, photos: Photo[]) => attempt(() => {
+    const at = new Date().toISOString();
+    saveEntry(db, { ...entry, recordedAt: form?.isNew ? at : entry.recordedAt, updatedAt: at }, photos);
+    setDay(dayOf(entry.occurredAt, entry.utcOffsetMinutes)); // den Eintrag dort zeigen, wo er gelandet ist
+  });
+
+  const addSymptom = (name: string) => {
+    const id = addCustomSymptom(db, randomUUID(), name);
+    setCustom(loadCustomSymptoms(db));
+    return id;
+  };
+
+  if (form) {
+    return (
+      <EntryForm
+        initial={form.entry} initialPhotos={form.photos} isNew={form.isNew} t={t} custom={custom} onSave={save} onClose={() => setForm(null)}
+        onDelete={() => attempt(() => deleteEntry(db, form.entry.id))} onAddSymptom={addSymptom}
+      />
+    );
+  }
+  if (settings) {
+    const close = () => {
+      setCustom(loadCustomSymptoms(db)); // ein Import kann eigene Symptome mitbringen
+      setSettings(false);
+    };
+    return <SettingsScreen db={db} t={t} onClose={close} />;
+  }
+  const { entries, photos } = loadDay(db, day);
+  return (
+    <DayScreen
+      day={day} today={today} entries={entries} photos={photos} custom={custom} t={t} onDay={setDay}
+      onNew={(type) => setForm({ entry: newEntry(randomUUID(), type, day, new Date(), zone()), photos: [], isNew: true })}
+      onOpen={(entry) => setForm({ entry, photos: photos.filter((p) => p.entryId === entry.id), isNew: false })}
+      onSettings={() => setSettings(true)}
+    />
+  );
+}
+
+const styles = StyleSheet.create({
+  error: { flex: 1, justifyContent: 'center', padding: 24 },
+  errorText: { fontSize: 18, textAlign: 'center' },
+});

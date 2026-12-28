@@ -17,7 +17,7 @@ Handy-App für Menschen mit Beschwerden, aber ohne Diagnose. Sie zeichnet Mahlze
 | Nutzung | eine Person pro Handy, keine Profile, kein Konto |
 | Plattform | Android zuerst, iOS später mit derselben Codebasis |
 | Sprachen | Deutsch, zusätzlich Italienisch |
-| Erstes Zielgerät | Motorola moto g85 |
+| Erstes Zielgerät | Motorola moto g85, Android 15 |
 | Daten | nur lokal, Export per Knopfdruck |
 | Auswertung | Excel, Python / R, KI-Modell |
 | Mahlzeiten | Foto, Freitext, Zutaten-Tags, Barcode-Scan |
@@ -25,7 +25,9 @@ Handy-App für Menschen mit Beschwerden, aber ohne Diagnose. Sie zeichnet Mahlze
 | Symptome | Magen-Darm, Haut und Schleimhäute, Kopf und Energie, Atemwege und Kreislauf, eigene |
 | Erinnerungen | abends und nach Mahlzeiten, einzeln schaltbar |
 | Backup | Export-ZIP ist wieder einlesbar |
+| Exportsprache | Spaltennamen und Schlüssel englisch, Zeitachse und `SCHEMA.md` deutsch, unabhängig von der App-Sprache |
 | App-Sperre | keine |
+| Notruf | fester Hinweis auf die 112 im Formular bei Atemnot und Schwellung |
 
 ## Was geloggt wird
 
@@ -104,8 +106,5 @@ Auswertung in der App, KI-Fotoerkennung, Kalorien, Diagnosehinweise, Cloud-Sync,
 
 ## Offene Punkte
 
-- Installierte Android-Version auf dem moto g85
 - Sprachwahl: der Handysprache folgen oder in den Einstellungen umschaltbar (Vorschlag: beides)
-- Sprache der Exportdateien (Vorschlag: Spaltennamen und Schlüssel immer gleich, unabhängig von der App-Sprache)
-- Vorschlag: fester Hinweis auf den Notruf 112 bei Atemnot oder Schwellungen im Mund- und Halsbereich
 - Vorschlag: Hinweis beim ersten Start, vor einer ärztlichen Abklärung nicht auf eigene Faust Lebensmittel wegzulassen (glutenfreie Ernährung kann z. B. einen Zöliakie-Test verfälschen)

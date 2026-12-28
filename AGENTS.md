@@ -13,7 +13,31 @@ Lassie ist eine Handy-App für Menschen mit Beschwerden, aber ohne Diagnose. Sie
 
 ## Stand
 
-Stand 2026-12-28: nur Planung. Noch kein Code und kein Git-Repository. Begonnen wird mit Etappe 1 („Fundament“) aus PLAN.md. Befehle zum Bauen, Starten und Testen hier ergänzen, sobald es sie gibt.
+Etappen 1 bis 3 sind umgesetzt: Datenmodell, Tagesansicht, Formulare für Essen, Befinden, Symptom und Stuhlgang, Bearbeiten, Nachtragen, Löschen, Fotos aus Kamera und Galerie, Export und Import unter „Einstellungen“. Als Nächstes Etappe 4 („Zutaten und Barcode“).
+
+## Befehle
+
+```bash
+npm test                  # Tests (node:test, ohne Emulator)
+npm run typecheck
+npm run beispiel-export   # Export mit erfundenen Daten nach dist/
+npm run apk               # signierte APK nach dist/lassie.apk; setzt JDK und SDK selbst
+```
+
+`android/` wird dabei erzeugt und nicht von Hand bearbeitet. Schlüssel und Passwort liegen außerhalb des Projekts in `~/.lassie/`. Nie ins Repository übernehmen, nie ausgeben und nie neu erzeugen: Mit einem anderen Schlüssel lässt sich die App nur nach Deinstallation (Datenverlust) installieren. Aus demselben Grund bleibt die Kennung `app.lassie.privat`.
+
+## Aufbau
+
+- `src/domain/schema.ts`: Felddefinition; Prüfung, Speicherung, Export und `SCHEMA.md` leiten sich daraus ab
+- `src/domain/`: außerdem Zeitzonen, Entwürfe mit Speicherregeln, Kurzfassung; ohne React, mit Tests
+- `src/ui/`: Tagesansicht und Formular; `FieldInput.tsx` zeigt jedes Feld der Felddefinition ohne eigenes Formular pro Typ
+- `src/db/`: Migrationen (veröffentlichte nie ändern), Lesen, Zusammenführen
+- `src/export/`: ZIP, CSV, Excel, Zeitachse; die ZIP wird stückweise geschrieben und gelesen, nie alle Fotos auf einmal laden
+- `src/media/`: Fotos (verkleinert, ohne Metadaten) unter `photos/<id>.jpg` im App-Speicher; Export- und Importdateien. Unbenutzte Fotodateien werden gelöscht, sobald kein Formular und keine Einstellungen offen sind
+- `src/i18n/`: Texte; `it.ts` muss alle Schlüssel aus `de.ts` haben (Test); deutsche Feldnamen kommen aus der Felddefinition
+- Relative Importe mit Endung `.ts`, damit `node --test` sie ohne Build findet
+
+Vor Arbeiten mit Expo-APIs die Dokumentation zur installierten SDK-Version prüfen (`expo` in `package.json`). Pakete mit `npx expo install` hinzufügen.
 
 ## Technik
 
@@ -40,7 +64,7 @@ export ANDROID_HOME="$HOME/Library/Android/sdk"
 export PATH="$JAVA_HOME/bin:$ANDROID_HOME/platform-tools:$ANDROID_HOME/emulator:$PATH"
 ```
 
-Emulator: `emulator -avd Pixel_3a_API_33_arm64-v8a` (Android 13).
+Emulator passend zum Zielgerät: `emulator -avd moto_g85_API_35` (Android 15, 1080 × 2400, 400 dpi).
 
 ## Testdaten
 
