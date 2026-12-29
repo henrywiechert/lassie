@@ -8,7 +8,7 @@ import { toXlsx } from './xlsx.ts';
 import { zipReader, zipWriter, type Sink, type Source } from './zip.ts';
 
 /** Version des Formats von lassie.json. */
-export const FORMAT_VERSION = 3;
+export const FORMAT_VERSION = 4;
 
 /** Felder, die mit einer Formatversion dazukamen. In älteren Dateien fehlen sie und gelten als nicht erfasst. */
 const ADDED_FIELDS: { version: number; type: EntryType; field: string }[] = [
@@ -69,11 +69,11 @@ export class ArchiveError extends Error {
 export function openArchive(source: Source): { set: Dataset; photos: PhotoReader } {
   const zip = zipReader(source);
   if (!zip.has('lassie.json')) throw new ArchiveError('notLassie');
-  const { app, formatVersion, entries, photos, customSymptoms } = JSON.parse(strFromU8(zip.read('lassie.json')));
+  const { app, formatVersion, entries, photos, customSymptoms, completeDays } = JSON.parse(strFromU8(zip.read('lassie.json')));
   if (app !== 'lassie') throw new ArchiveError('notLassie');
   if (!Number.isInteger(formatVersion) || formatVersion < 1) throw new ArchiveError('notLassie');
   if (formatVersion > FORMAT_VERSION) throw new ArchiveError('newerFormat');
-  const set: Dataset = { entries: upgrade(entries, formatVersion), photos, customSymptoms };
+  const set: Dataset = { entries: upgrade(entries, formatVersion), photos, customSymptoms, completeDays: formatVersion < 4 ? [] : completeDays };
   validate(set);
   const paths = photoPaths(set);
   const path = (id: string) => paths.get(id) ?? '';

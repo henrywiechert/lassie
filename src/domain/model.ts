@@ -26,7 +26,12 @@ export type Entry = {
 
 export type Photo = { id: string; entryId: string; takenAt: string | null };
 export type CustomSymptom = { id: string; name: string };
-export type Dataset = { entries: Entry[]; photos: Photo[]; customSymptoms: CustomSymptom[] };
+/** Bestätigung, dass an einem Tag nichts fehlt. Sie gilt für die genannten Kategorien und bis zum Zeitpunkt der Bestätigung. */
+export type CompleteDay = {
+  day: string; // Ortsdatum, JJJJ-MM-TT
+  confirmedAt: string; timeZone: string; utcOffsetMinutes: number; types: EntryType[];
+};
+export type Dataset = { entries: Entry[]; photos: Photo[]; customSymptoms: CustomSymptom[]; completeDays: CompleteDay[] };
 
 function check(ok: boolean, message: string): void {
   if (!ok) throw new Error(message);
@@ -37,6 +42,8 @@ const isId = (v: unknown) => typeof v === 'string' && /^[A-Za-z0-9-]{1,64}$/.tes
 const isText = (v: unknown) => typeof v === 'string' && v.length > 0;
 const isInstant = (v: unknown) =>
   typeof v === 'string' && !Number.isNaN(Date.parse(v)) && new Date(v).toISOString() === v;
+const isDay = (v: unknown) => typeof v === 'string' && /^\d{4}-\d\d-\d\d$/.test(v) && isInstant(`${v}T00:00:00.000Z`);
+const isZone = (zone: unknown, offset: unknown) => isText(zone) && Number.isInteger(offset) && Math.abs(offset as number) <= 1080;
 const orNull = (v: unknown, test: (v: unknown) => boolean) => v === null || test(v);
 
 function fits(field: Field, v: Value, custom: Set<string>): boolean {
@@ -69,7 +76,7 @@ export function validate(set: Dataset, knownSymptoms: Iterable<string> = []): vo
     entryIds.add(e.id);
     check(ENTRY_TYPES.includes(e.type), `${at}: unbekannter Typ ${e.type}`);
     check([e.occurredAt, e.recordedAt, e.updatedAt].every(isInstant), `${at}: Zeit ungültig`);
-    check(isText(e.timeZone) && Number.isInteger(e.utcOffsetMinutes) && Math.abs(e.utcOffsetMinutes) <= 1080, `${at}: Zeitzone ungültig`);
+    check(isZone(e.timeZone, e.utcOffsetMinutes), `${at}: Zeitzone ungültig`);
     check(orNull(e.note, isText), `${at}: Notiz ungültig`);
     const fields = fieldsOf(e.type);
     check(Object.keys(e.data).every((k) => fields.some((f) => f.name === k)), `${at}: unbekanntes Feld`);
@@ -97,5 +104,11 @@ export function validate(set: Dataset, knownSymptoms: Iterable<string> = []): vo
   for (const p of set.photos) {
     check(isId(p.id) && !photoIds.has(p.id) && entryIds.has(p.entryId) && orNull(p.takenAt, isInstant), `Foto ungültig: ${p.id}`);
     photoIds.add(p.id);
+  }
+  const days = new Set<string>();
+  for (const d of set.completeDays) {
+    check(isDay(d.day) && !days.has(d.day) && isInstant(d.confirmedAt) && isZone(d.timeZone, d.utcOffsetMinutes)
+      && Array.isArray(d.types) && d.types.every((x) => ENTRY_TYPES.includes(x)) && new Set(d.types).size === d.types.length, `Bestätigter Tag ungültig: ${d.day}`);
+    days.add(d.day);
   }
 }

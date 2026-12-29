@@ -38,7 +38,7 @@ test('Update von Version 1 behält alle Daten', () => {
       db.run(`INSERT INTO ${name} (${columns.join(', ')}) VALUES (${columns.map(() => '?').join(', ')})`, columns.map((c) => row[c]!));
     }
   }
-  const before = load(full);
+  const before = { ...load(full), completeDays: [] };
   for (const e of before.entries) {
     e.readings = [];
     if (e.type === 'symptom') e.data.ongoing = null; // bisherige Symptome laufen nicht plötzlich

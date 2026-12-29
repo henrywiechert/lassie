@@ -28,7 +28,7 @@ test('laufend und beendet schließen sich aus', () => {
   assert.deepEqual([ended.data.ongoing, ended.data.ended_at], [null, '2026-12-28T13:00:00.000Z']);
   assert.equal(withOngoing(ended, true).data.ended_at, null);
   const both = { ...ended, data: { ...ended.data, ongoing: true } };
-  assert.throws(() => validate({ entries: [both], photos: [], customSymptoms: [] }));
+  assert.throws(() => validate({ entries: [both], photos: [], customSymptoms: [], completeDays: [] }));
 });
 
 test('Schnellauswahl zählt ab Beginn und endet nie in der Zukunft', () => {
@@ -85,9 +85,9 @@ test('Stärke im Verlauf: Werte liegen zwischen Beginn und Ende', () => {
 test('Stärke im Verlauf: ungültige Werte werden abgelehnt', () => {
   const at = '2026-12-28T13:00:00.000Z';
   const bad = [[{ at, severity: 0 }], [{ at, severity: 11 }], [{ at, severity: 1.5 }], [{ at: 'x', severity: 3 }], [{ at, severity: 3 }, { at, severity: 4 }]];
-  for (const readings of bad) assert.throws(() => validate({ entries: [{ ...pain(), readings }], photos: [], customSymptoms: [] }));
+  for (const readings of bad) assert.throws(() => validate({ entries: [{ ...pain(), readings }], photos: [], customSymptoms: [], completeDays: [] }));
   const note = { ...newEntry('n', 'note', '2026-12-28', start, 'Europe/Berlin'), readings: [{ at, severity: 3 }] };
-  assert.throws(() => validate({ entries: [note], photos: [], customSymptoms: [] }));
+  assert.throws(() => validate({ entries: [note], photos: [], customSymptoms: [], completeDays: [] }));
 });
 
 test('Kurzfassung kürzt einen langen Verlauf', () => {

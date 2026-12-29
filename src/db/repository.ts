@@ -1,4 +1,4 @@
-import { validate, type CustomSymptom, type Dataset, type Entry, type Photo, type Value } from '../domain/model.ts';
+import { validate, type CompleteDay, type CustomSymptom, type Dataset, type Entry, type Photo, type Value } from '../domain/model.ts';
 import { withLookup, type Lookup } from '../domain/products.ts';
 import { fieldsOf, type EntryType, type Field } from '../domain/schema.ts';
 import { shiftDay } from '../domain/time.ts';
@@ -86,11 +86,28 @@ function readEntries(db: Driver, where = '', params: Param[] = []): Entry[] {
 
 const toPhoto = (p: Row): Photo => ({ id: String(p.id), entryId: String(p.entry_id), takenAt: p.taken_at as string | null });
 
+const toCompleteDay = (d: Row): CompleteDay => ({
+  day: String(d.day), confirmedAt: String(d.confirmed_at), timeZone: String(d.time_zone), utcOffsetMinutes: Number(d.utc_offset_minutes),
+  types: JSON.parse(String(d.types)) as EntryType[],
+});
+
+export const isComplete = (db: Driver, day: string): boolean => db.all('SELECT day FROM complete_days WHERE day = ?', [day]).length > 0;
+
+/** Bestätigt einen Tag oder ersetzt seine Bestätigung. */
+export function saveCompleteDay(db: Driver, d: CompleteDay): void {
+  validate({ entries: [], photos: [], customSymptoms: [], completeDays: [d] });
+  db.run('INSERT OR REPLACE INTO complete_days (day, confirmed_at, time_zone, utc_offset_minutes, types) VALUES (?, ?, ?, ?, ?)',
+    [d.day, d.confirmedAt, d.timeZone, d.utcOffsetMinutes, JSON.stringify(d.types)]);
+}
+
+export const deleteCompleteDay = (db: Driver, day: string): void => db.run('DELETE FROM complete_days WHERE day = ?', [day]);
+
 export function load(db: Driver): Dataset {
   return {
     entries: readEntries(db),
     photos: db.all('SELECT * FROM photos ORDER BY id').map(toPhoto),
     customSymptoms: loadCustomSymptoms(db),
+    completeDays: db.all('SELECT * FROM complete_days ORDER BY day').map(toCompleteDay),
   };
 }
 
@@ -152,7 +169,7 @@ export const photoIds = (db: Driver): Set<string> => new Set(db.all('SELECT id F
 
 /** Legt einen Eintrag samt Fotos an oder ersetzt ihn. */
 export function saveEntry(db: Driver, e: Entry, photos: Photo[]): void {
-  validate({ entries: [e], photos, customSymptoms: [] }, loadCustomSymptoms(db).map((s) => s.id));
+  validate({ entries: [e], photos, customSymptoms: [], completeDays: [] }, loadCustomSymptoms(db).map((s) => s.id));
   transaction(db, () => replaceEntry(db, e, photos));
 }
 
@@ -164,7 +181,7 @@ export function deleteEntry(db: Driver, id: string): void {
 export function addCustomSymptom(db: Driver, id: string, name: string): string {
   const known = loadCustomSymptoms(db).find((s) => s.name.toLowerCase() === name.toLowerCase());
   if (known) return known.id;
-  validate({ entries: [], photos: [], customSymptoms: [{ id, name }] });
+  validate({ entries: [], photos: [], customSymptoms: [{ id, name }], completeDays: [] });
   db.run('INSERT INTO custom_symptoms (id, name) VALUES (?, ?)', [id, name]);
   return id;
 }
@@ -180,6 +197,7 @@ export type MergeResult = { added: number; updated: number; unchanged: number };
 /**
  * Führt einen Datensatz mit dem Bestand zusammen: neue IDs werden angelegt, vorhandene nur ersetzt,
  * wenn die eingehende Fassung neuer ist. Fotos gehören zur Fassung ihres Eintrags.
+ * Bei bestätigten Tagen zählt die spätere Bestätigung.
  */
 export function merge(db: Driver, set: Dataset): MergeResult {
   validate(set, loadCustomSymptoms(db).map((s) => s.id));
@@ -189,6 +207,8 @@ export function merge(db: Driver, set: Dataset): MergeResult {
   const result = { added: 0, updated: 0, unchanged: 0 };
   transaction(db, () => {
     for (const s of set.customSymptoms) db.run('INSERT OR IGNORE INTO custom_symptoms (id, name) VALUES (?, ?)', [s.id, s.name]);
+    const confirmed = new Map(db.all('SELECT day, confirmed_at FROM complete_days').map((r) => [String(r.day), String(r.confirmed_at)]));
+    for (const d of set.completeDays) if (d.confirmedAt > (confirmed.get(d.day) ?? '')) saveCompleteDay(db, d);
     for (const e of set.entries) {
       const before = existing.get(e.id);
       if (before !== undefined && e.updatedAt <= before) {

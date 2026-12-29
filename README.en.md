@@ -35,6 +35,7 @@ That is why the [export](#export) contains all entries and photos, along with a 
 - **Ongoing symptoms:** stay highlighted at the top until you end them; if the severity changes, two taps are enough, and the new value is saved with its time
 - **Scanning products:** read the barcode and take the name and ingredients from Open Food Facts; without a connection, the product is looked up later
 - **History:** browse through the days; add entries for earlier times, edit and delete them
+- **Day complete:** confirm with one tap that nothing is missing, so that “ate nothing” can later be told apart from “not recorded”
 - **Reminders:** in the evening and a few hours after eating
 - **Customising:** German, Italian or English, and a home screen with the categories you choose
 - **Export and import:** all data including photos in one ZIP file, which also serves as a backup

@@ -16,9 +16,10 @@ type Props = {
   onDay: (day: string) => void; onNew: (type: EntryType) => void; onOpen: (entry: Entry) => void; onSettings: () => void;
   /** Laufende Symptome; stehen über der Liste und bleiben beim Scrollen sichtbar. */
   ongoing: ReactNode;
+  complete: boolean; onComplete: (complete: boolean) => void;
 };
 
-export function DayScreen({ day, today, entries, photos, custom, settings, t, onDay, onNew, onOpen, onSettings, ongoing }: Props) {
+export function DayScreen({ day, today, entries, photos, custom, settings, t, onDay, onNew, onOpen, onSettings, ongoing, complete, onComplete }: Props) {
   const [more, setMore] = useState(false);
   const insets = useSafeAreaInsets();
   const at = (place: Place) => ENTRY_TYPES.filter((type) => placeOf(type, settings) === place);
@@ -57,6 +58,16 @@ export function DayScreen({ day, today, entries, photos, custom, settings, t, on
           </>
         )}
         ListEmptyComponent={entries.length ? undefined : <Text style={styles.empty}>{t.emptyDay}</Text>}
+        ListFooterComponent={(
+          <Pressable
+            accessibilityRole="checkbox" accessibilityLabel={t.dayComplete} accessibilityHint={complete ? t.dayCompleteDone : t.dayCompleteHelp}
+            accessibilityState={{ checked: complete }} onPress={() => onComplete(!complete)}
+            style={({ pressed }) => [styles.complete, complete && styles.completeDone, pressed && { opacity: 0.6 }]}
+          >
+            <Text style={styles.type}>{complete ? `✓  ${t.dayComplete}` : t.dayComplete}</Text>
+            <Text style={styles.completeHelp}>{complete ? t.dayCompleteDone : t.dayCompleteHelp}</Text>
+          </Pressable>
+        )}
         renderItem={({ item }) => (
           <Pressable accessibilityRole="button" style={({ pressed }) => [styles.entry, pressed && { opacity: 0.6 }]} onPress={() => onOpen(item)}>
             <Text style={styles.clock}>{clockOf(item.occurredAt, item.utcOffsetMinutes)}</Text>
@@ -89,6 +100,9 @@ const styles = StyleSheet.create({
   entry: { flexDirection: 'row', gap: 14, padding: 14, borderRadius: 12, backgroundColor: colors.card, borderWidth: 1, borderColor: colors.line },
   thumb: { width: 52, height: 52, borderRadius: 8, backgroundColor: colors.line },
   footer: { borderTopWidth: 1, borderColor: colors.line, backgroundColor: colors.card },
+  complete: { alignItems: 'center', gap: 2, padding: 12, marginTop: 8, borderRadius: 12, borderWidth: 1, borderStyle: 'dashed', borderColor: colors.muted },
+  completeDone: { borderStyle: 'solid', borderColor: colors.soft, backgroundColor: colors.soft },
+  completeHelp: { fontSize: 14, color: colors.muted, textAlign: 'center' },
   clock: { fontSize: 16, fontWeight: '600', color: colors.accent, fontVariant: ['tabular-nums'] },
   body: { flex: 1, gap: 2 },
   type: { fontSize: 16, fontWeight: '700', color: colors.text },

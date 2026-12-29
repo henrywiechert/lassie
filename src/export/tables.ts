@@ -29,6 +29,10 @@ function childTables(set: Dataset): Table[] {
       name: 'photos', columns: ['photo_id', 'entry_id', 'taken_at', 'file'],
       rows: set.photos.map((p) => [p.id, p.entryId, p.takenAt, paths.get(p.id)!]),
     },
+    {
+      name: 'complete_days', columns: ['day', 'confirmed_at', 'time_zone', 'utc_offset_minutes', 'types'],
+      rows: set.completeDays.map((d) => [d.day, d.confirmedAt, d.timeZone, d.utcOffsetMinutes, cell(d.types)]),
+    },
     { name: 'custom_symptoms', columns: ['id', 'name'], rows: set.customSymptoms.map((s) => [s.id, s.name]) },
   ];
 }

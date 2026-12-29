@@ -35,6 +35,7 @@ Per questo l'[esportazione](#esportazione) contiene tutte le voci e le foto, con
 - **Sintomi in corso:** restano in evidenza in alto finché non si segnano come terminati; se l'intensità cambia bastano due tocchi, e il nuovo valore viene salvato con l'ora
 - **Scansionare prodotti:** leggere il codice a barre e riprendere nome e ingredienti da Open Food Facts; senza connessione la ricerca avviene più tardi
 - **Cronologia:** scorrere i giorni, aggiungere voci a posteriori, modificarle ed eliminarle
+- **Giornata completa:** confermare con un tocco che non manca nulla; così in seguito si distingue «non ha mangiato nulla» da «non registrato»
 - **Promemoria:** la sera e qualche ora dopo i pasti
 - **Personalizzare:** tedesco, italiano o inglese, pagina iniziale con le categorie che preferisci
 - **Esportazione e importazione:** tutti i dati, foto comprese, in un file ZIP che serve anche come backup
