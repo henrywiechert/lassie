@@ -12,7 +12,7 @@ Un'app Android per chi ha disturbi ma non ha ancora una diagnosi. Registra pasti
 
 | Pagina iniziale | Pasto | Sintomo | Esportazione |
 |---|---|---|---|
-| <img src="docs/screenshots/startseite.png" alt="Pagina iniziale con pulsanti grandi e le voci del giorno" width="200"> | <img src="docs/screenshots/mahlzeit.png" alt="Modulo per un pasto con foto, prodotto, porzione e ingredienti" width="200"> | <img src="docs/screenshots/symptom.png" alt="Modulo per un sintomo con intensità da 1 a 10" width="200"> | <img src="docs/screenshots/export.png" alt="Impostazioni con esportazione e importazione" width="200"> |
+| <img src="docs/screenshots/startseite.png" alt="Pagina iniziale con un sintomo in corso, pulsanti grandi e le voci del giorno" width="200"> | <img src="docs/screenshots/mahlzeit.png" alt="Modulo per un pasto con foto, prodotto, porzione e ingredienti" width="200"> | <img src="docs/screenshots/symptom.png" alt="Modulo per un sintomo con intensità da 1 a 10" width="200"> | <img src="docs/screenshots/export.png" alt="Impostazioni con esportazione e importazione" width="200"> |
 
 Le schermate mostrano l'app in tedesco. Tutti i dati nelle immagini sono inventati e i piatti sono disegnati.
 

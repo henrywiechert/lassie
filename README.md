@@ -12,7 +12,7 @@ Eine Android-App für Menschen mit Beschwerden, aber ohne Diagnose. Sie hält Ma
 
 | Startseite | Mahlzeit | Symptom | Export |
 |---|---|---|---|
-| <img src="docs/screenshots/startseite.png" alt="Startseite mit großen Knöpfen und den Einträgen des Tages" width="200"> | <img src="docs/screenshots/mahlzeit.png" alt="Formular für eine Mahlzeit mit Foto, Produkt, Portion und Zutaten" width="200"> | <img src="docs/screenshots/symptom.png" alt="Formular für ein Symptom mit Stärke von 1 bis 10" width="200"> | <img src="docs/screenshots/export.png" alt="Einstellungen mit Export und Import" width="200"> |
+| <img src="docs/screenshots/startseite.png" alt="Startseite mit einem laufenden Symptom, großen Knöpfen und den Einträgen des Tages" width="200"> | <img src="docs/screenshots/mahlzeit.png" alt="Formular für eine Mahlzeit mit Foto, Produkt, Portion und Zutaten" width="200"> | <img src="docs/screenshots/symptom.png" alt="Formular für ein Symptom mit Stärke von 1 bis 10" width="200"> | <img src="docs/screenshots/export.png" alt="Einstellungen mit Export und Import" width="200"> |
 
 Alle Daten auf den Bildern sind erfunden, die Gerichte sind gezeichnet.
 

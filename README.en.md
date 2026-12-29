@@ -12,7 +12,7 @@ An Android app for people who have symptoms but no diagnosis. It records meals, 
 
 | Home screen | Meal | Symptom | Export |
 |---|---|---|---|
-| <img src="docs/screenshots/startseite.png" alt="Home screen with large buttons and the day's entries" width="200"> | <img src="docs/screenshots/mahlzeit.png" alt="Form for a meal with photo, product, portion and ingredients" width="200"> | <img src="docs/screenshots/symptom.png" alt="Form for a symptom with severity from 1 to 10" width="200"> | <img src="docs/screenshots/export.png" alt="Settings with export and import" width="200"> |
+| <img src="docs/screenshots/startseite.png" alt="Home screen with an ongoing symptom, large buttons and the day's entries" width="200"> | <img src="docs/screenshots/mahlzeit.png" alt="Form for a meal with photo, product, portion and ingredients" width="200"> | <img src="docs/screenshots/symptom.png" alt="Form for a symptom with severity from 1 to 10" width="200"> | <img src="docs/screenshots/export.png" alt="Settings with export and import" width="200"> |
 
 The screenshots show the app in German. All data in them is made up, and the dishes are drawn.
 
