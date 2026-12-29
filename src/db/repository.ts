@@ -38,6 +38,7 @@ function insertEntry(db: Driver, e: Entry): void {
   e.ingredients.forEach((i, position) => insert(db, 'ingredients', {
     entry_id: e.id, position, name: i.name, source: i.source, product_id: i.productId,
   }));
+  for (const r of e.readings) insert(db, 'severity_readings', { entry_id: e.id, at: r.at, severity: r.severity });
 }
 
 type Row = Record<string, Param>;
@@ -59,6 +60,7 @@ function readEntries(db: Driver, where = '', params: Param[] = []): Entry[] {
   const details = new Map([...types].filter((t) => fieldsOf(t).length).map((t) => [t, children(`detail_${t}`, 'entry_id')]));
   const ingredients = children('ingredients', 'entry_id, position');
   const products = children('products', 'entry_id, position');
+  const readings = types.has('symptom') ? children('severity_readings', 'entry_id, at') : new Map<string, Row[]>();
   return rows.map((row): Entry => {
     const id = String(row.id);
     const type = row.type as EntryType;
@@ -77,6 +79,7 @@ function readEntries(db: Driver, where = '', params: Param[] = []): Entry[] {
         ingredientsText: p.ingredients_text as string | null, status: p.status as 'pending' | 'found' | 'unknown',
         scannedAt: String(p.scanned_at),
       })),
+      readings: (readings.get(id) ?? []).map((r) => ({ at: String(r.at), severity: Number(r.severity) })),
     };
   });
 }

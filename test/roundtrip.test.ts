@@ -53,11 +53,17 @@ test('ein Export der Formatversion 1 lässt sich weiter einlesen', async () => {
   const files = unzipSync(await exportZip(sample, samplePhotos));
   const json = JSON.parse(strFromU8(files['lassie.json']!));
   json.formatVersion = 1;
-  for (const e of json.entries) delete e.data.ongoing; // das Feld gab es noch nicht
+  for (const e of json.entries) { // beides gab es noch nicht
+    delete e.data.ongoing;
+    delete e.readings;
+  }
   const zip = (content: object) => zipSync({ ...files, 'lassie.json': strToU8(JSON.stringify(content)) });
   const { set, photos } = readZip(zip(json));
   const expected = copy();
-  for (const e of expected.entries) if (e.type === 'symptom') e.data.ongoing = null;
+  for (const e of expected.entries) {
+    e.readings = [];
+    if (e.type === 'symptom') e.data.ongoing = null;
+  }
   const [db, target] = [memoryDb(), memoryDb()];
   merge(db, expected);
   merge(target, set);
@@ -66,10 +72,28 @@ test('ein Export der Formatversion 1 lässt sich weiter einlesen', async () => {
   assert.throws(() => readZip(zip({ ...json, formatVersion: FORMAT_VERSION }))); // in einer aktuellen Datei darf nichts fehlen
 });
 
+test('ein Export der Formatversion 2 behält „läuft noch“ und hat keinen Verlauf', async () => {
+  const files = unzipSync(await exportZip(sample, samplePhotos));
+  const json = JSON.parse(strFromU8(files['lassie.json']!));
+  json.formatVersion = 2;
+  for (const e of json.entries) delete e.readings;
+  const { set } = readZip(zipSync({ ...files, 'lassie.json': strToU8(JSON.stringify(json)) }));
+  const e = set.entries.find((x) => x.id === 'beispiel-4')!;
+  assert.deepEqual([e.data.ongoing, e.readings], [true, []]);
+});
+
+test('der Verlauf der Stärke steht in Tabelle, Zeitachse und Beschreibung', async () => {
+  const files = unzipSync(await exportZip(sample, samplePhotos));
+  assert.equal(strFromU8(files['csv/severity_readings.csv']!),
+    'entry_id,at,severity\nbeispiel-4,2026-12-27T11:20:00.000Z,6\nbeispiel-4,2026-12-28T06:00:00.000Z,3\n');
+  assert.match(strFromU8(files['timeline.md']!), /Stärke im Verlauf: 12:20 Uhr 6, 2026-12-28 07:00 Uhr 3 \(Skala 1–10\)/);
+  assert.match(strFromU8(files['SCHEMA.md']!), /## severity_readings/);
+});
+
 test('ein alter Export macht ein beendetes Symptom nicht wieder laufend', () => {
   const db = filled();
   const e = load(db).entries.find((x) => x.id === 'beispiel-4')!;
-  saveEntry(db, { ...withEnd(e, '2026-12-27T12:00:00.000Z'), updatedAt: '2026-12-27T12:00:00.000Z' }, []);
+  saveEntry(db, { ...withEnd(e, '2026-12-28T12:00:00.000Z'), updatedAt: '2026-12-28T12:00:00.000Z' }, []);
   assert.equal(merge(db, sample).updated, 0);
   assert.equal(loadOngoing(db).entries.length, 0);
 });

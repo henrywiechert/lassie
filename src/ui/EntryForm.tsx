@@ -5,17 +5,17 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { problemOf, withLocalTime } from '../domain/draft.ts';
 import type { CustomSymptom, Entry, Photo } from '../domain/model.ts';
 import { withIngredients, withLookup, withProduct } from '../domain/products.ts';
-import { sameOngoing } from '../domain/ongoing.ts';
+import { isOngoing, sameOngoing } from '../domain/ongoing.ts';
 import { fieldsOf } from '../domain/schema.ts';
 import { fromTemplate, type Template } from '../domain/templates.ts';
-import { dayOf, localTime, offsetAt } from '../domain/time.ts';
+import { clockOf, dayOf, localTime, offsetAt } from '../domain/time.ts';
 import type { Texts } from '../i18n/index.ts';
 import { lookUp } from '../net/openFoodFacts.ts';
 import { pickPhotos, type PhotoSource } from '../media/photos.ts';
 import { FieldInput, styles as field } from './FieldInput.tsx';
 import { IngredientInput, ProductInput, TemplateInput } from './MealInput.tsx';
 import { PhotoInput } from './PhotoInput.tsx';
-import { Button, IconButton, WallPicker, colors, formatDay, sinceText } from './parts.tsx';
+import { Button, Chip, Chips, IconButton, WallPicker, colors, formatDay, shortDay, sinceText } from './parts.tsx';
 import { Scanner } from './Scanner.tsx';
 
 type Props = {
@@ -43,6 +43,12 @@ export function EntryForm({ initial, initialPhotos, isNew, t, custom, onSave, on
   const [scanning, setScanning] = useState(false);
   const insets = useSafeAreaInsets();
   const result = withIngredients(entry, typed);
+  // Mit Datum, wenn der Wert nicht vom Tag des Beginns ist.
+  const readingTime = (at: string) => {
+    const clock = clockOf(at, entry.utcOffsetMinutes);
+    return dayOf(at, entry.utcOffsetMinutes) === dayOf(entry.occurredAt, entry.utcOffsetMinutes) ? clock
+      : `${shortDay(localTime(at, entry.utcOffsetMinutes), t.locale)}, ${clock}`;
+  };
   const same = isNew && entry.data.symptom ? sameOngoing(entry, ongoing) : undefined;
   const problem = problemOf(result, photos.length, now());
 
@@ -132,7 +138,22 @@ export function EntryForm({ initial, initialPhotos, isNew, t, custom, onSave, on
             <FieldInput
               field={f} entry={entry} t={t} custom={custom} now={now} onAddSymptom={onAddSymptom}
               onChange={(value) => setEntry((e) => ({ ...e, data: { ...e.data, [f.name]: value } }))} onEntry={setEntry}
+              label={f.name === 'severity' && (entry.readings.length || (!isNew && isOngoing(initial))) ? t.severityStart : undefined}
             />
+            {f.name === 'severity' && entry.readings.length ? (
+              <View style={field.field}>
+                <Text style={field.label}>{t.course}</Text>
+                <Text style={field.help}>{t.courseHelp}</Text>
+                <Chips>
+                  {entry.readings.map((r) => (
+                    <Chip
+                      key={r.at} label={`${readingTime(r.at)}  ${r.severity}/10`} selected={false}
+                      onPress={() => setEntry((e) => ({ ...e, readings: e.readings.filter((x) => x.at !== r.at) }))}
+                    />
+                  ))}
+                </Chips>
+              </View>
+            ) : null}
             {f.kind === 'symptom' && same ? (
               <Text style={styles.same} accessibilityRole="alert">
                 {t.alreadyOngoing.replace('{since}', sinceText(same, dayOf(now().toISOString(), same.utcOffsetMinutes), t))}

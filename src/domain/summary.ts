@@ -21,13 +21,20 @@ export const spanText = (from: string, to: string, t: Texts): string => {
   return minutes < 2880 ? durationText(minutes) : `${Math.floor(minutes / 1440)} ${t.days}`;
 };
 
+/** „4 → 6 → 3“; bei vielen Werten der erste und die letzten vier. */
+export function courseText(e: Entry): string {
+  const values = [e.data.severity as number | null, ...e.readings.map((r) => r.severity)].filter((v) => v !== null);
+  return (values.length > 6 ? [values[0], '…', ...values.slice(-4)] : values).join(' → ');
+}
+
 /** Kurzfassung eines Eintrags für die Tagesansicht. */
 export function summaryOf(e: Entry, t: Texts, custom: CustomSymptom[]): string {
   const parts = e.type === 'medication' ? [medicationName(e, t.decimal)].filter(Boolean) : fieldsOf(e.type).flatMap((f) => {
     const v = e.data[f.name]!;
-    if (v === null) return [];
     const key = `${e.type}.${f.name}`;
     const label = t.labels.fields[key]!;
+    if (key === 'symptom.severity' && e.readings.length) return [`${label} ${courseText(e)}`];
+    if (v === null) return [];
     switch (f.kind) {
       case 'text': return [String(v)];
       case 'enum': return [t.labels.values[`${key}.${v}`]!];

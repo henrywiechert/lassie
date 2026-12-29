@@ -26,6 +26,10 @@ export const de = {
   endShort: 'Jetzt',
   endOther: 'Andere Zeit',
   endHelp: 'Wann war es vorbei? Stunden zählen ab Beginn.',
+  severityNow: 'Wie stark ist es jetzt?',
+  severityStart: 'Stärke am Anfang',
+  course: 'Verlauf',
+  courseHelp: 'Antippen entfernt einen Wert.',
   alreadyOngoing: 'Dieses Symptom läuft bereits, {since}.',
   duration: 'Dauer',
   days: 'Tage',
@@ -109,6 +113,7 @@ export const de = {
     future: 'Die Zeit liegt in der Zukunft.',
     outOfRange: 'Ein Wert ist zu groß.',
     endBeforeStart: 'Das Ende liegt vor dem Beginn.',
+    readingOutside: 'Ein Wert im Verlauf liegt vor dem Beginn oder nach dem Ende.',
   },
 };
 export type Texts = typeof de;

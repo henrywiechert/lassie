@@ -73,12 +73,15 @@ export function pickWall(t: Texts, mode: 'date' | 'time', wall: Date, onPick: (w
 export const formatDay = (wall: Date, locale: string) =>
   new Intl.DateTimeFormat(locale, { weekday: 'short', day: 'numeric', month: 'long', timeZone: 'UTC' }).format(wall);
 
+export const shortDay = (wall: Date, locale: string) =>
+  new Intl.DateTimeFormat(locale, { day: 'numeric', month: 'numeric', timeZone: 'UTC' }).format(wall);
+
 /** „seit 14:30“, an anderen Tagen „seit 27.12., 14:30“. */
 export function sinceText(entry: Entry, today: string, t: Texts): string {
   const wall = localTime(entry.occurredAt, entry.utcOffsetMinutes);
   const clock = wall.toISOString().slice(11, 16);
   if (wall.toISOString().slice(0, 10) === today) return `${t.since} ${clock}`;
-  return `${t.sinceDay} ${new Intl.DateTimeFormat(t.locale, { day: 'numeric', month: 'numeric', timeZone: 'UTC' }).format(wall)}, ${clock}`;
+  return `${t.sinceDay} ${shortDay(wall, t.locale)}, ${clock}`;
 }
 
 export function WallPicker({ wall, t, today, onPick }: { wall: Date; t: Texts; today: Date; onPick: (wall: Date) => void }) {

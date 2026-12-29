@@ -10,6 +10,9 @@ export type Product = {
   status: 'pending' | 'found' | 'unknown'; scannedAt: string;
 };
 
+/** Stärke eines Symptoms zu einem späteren Zeitpunkt; die erste Angabe steht im Feld „severity“. */
+export type Reading = { at: string; severity: number };
+
 export type Entry = {
   id: string; type: EntryType;
   occurredAt: string; recordedAt: string; updatedAt: string; // UTC, ISO 8601
@@ -18,6 +21,7 @@ export type Entry = {
   data: Record<string, Value>;
   ingredients: Ingredient[];
   products: Product[];
+  readings: Reading[]; // nur bei Symptomen, nach Zeit sortiert
 };
 
 export type Photo = { id: string; entryId: string; takenAt: string | null };
@@ -75,6 +79,9 @@ export function validate(set: Dataset, knownSymptoms: Iterable<string> = []): vo
     }
     check(e.data.ongoing !== true || e.data.ended_at === null, `${at}: läuft noch, hat aber ein Ende`);
     check(e.type === 'meal' || (e.ingredients.length === 0 && e.products.length === 0), `${at}: Zutaten nur bei Mahlzeiten`);
+    check(Array.isArray(e.readings) && (e.type === 'symptom' || e.readings.length === 0), `${at}: Verlauf nur bei Symptomen`);
+    check(e.readings.every((r, i) => isInstant(r.at) && Number.isInteger(r.severity) && r.severity >= 1 && r.severity <= 10
+      && (i === 0 || e.readings[i - 1]!.at < r.at)), `${at}: Verlauf ungültig`);
     const productIds = new Set(e.products.map((p) => p.id));
     check(productIds.size === e.products.length, `${at}: Produkt doppelt`);
     for (const p of e.products) {
