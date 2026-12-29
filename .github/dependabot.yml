@@ -1,0 +1,12 @@
+# Nur die GitHub Actions werden regelmäßig aktualisiert, gesammelt in einem Pull Request.
+# npm fehlt absichtlich: Die Versionen von Expo und React Native müssen zusammenpassen und werden mit
+# „npx expo install“ gehoben. Sicherheitsupdates für npm sind in den Einstellungen des Repositorys eingeschaltet.
+version: 2
+updates:
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: monthly
+    groups:
+      actions:
+        patterns: ['*']
