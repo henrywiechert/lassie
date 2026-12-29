@@ -27,6 +27,7 @@ export const MIGRATIONS: string[] = [
     `CREATE TABLE custom_symptoms (id TEXT PRIMARY KEY, name TEXT NOT NULL);`,
   ].join('\n'),
   `CREATE TABLE settings (key TEXT PRIMARY KEY, value TEXT NOT NULL);`,
+  `ALTER TABLE detail_symptom ADD COLUMN ongoing INTEGER;`,
 ];
 
 export function migrate(db: Driver, target = MIGRATIONS.length): void {

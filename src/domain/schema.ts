@@ -48,6 +48,7 @@ export const TYPES: Record<EntryType, { label: string; fields: Field[] }> = {
       { name: 'symptom', label: 'Art', kind: 'symptom', help: 'Schlüssel oder ID eines eigenen Symptoms' },
       { name: 'severity', label: 'Stärke', kind: 'int', min: 1, max: 10, help: '1 = kaum spürbar, 10 = unerträglich' },
       { name: 'ended_at', label: 'Ende', kind: 'instant', help: 'Beginn ist die Ereigniszeit' },
+      { name: 'ongoing', label: 'Läuft noch', kind: 'bool', help: 'Beim Export noch nicht beendet. Leer = beendet oder Ende nicht erfasst' },
     ],
   },
   stool: {

@@ -1,6 +1,8 @@
 import { DateTimePickerAndroid } from '@react-native-community/datetimepicker';
 import type { ReactNode } from 'react';
 import { Pressable, StyleSheet, Text, View, type StyleProp, type ViewStyle } from 'react-native';
+import type { Entry } from '../domain/model.ts';
+import { localTime } from '../domain/time.ts';
 import type { Texts } from '../i18n/index.ts';
 
 export const colors = {
@@ -27,7 +29,7 @@ export function Button({ label, onPress, kind = 'plain', disabled = false, outli
   );
 }
 
-type ChipProps = { label: string; selected: boolean; onPress: () => void; wide?: boolean; spoken?: string };
+type ChipProps = { label: string; selected: boolean; onPress: () => void; wide?: boolean; spoken?: string; disabled?: boolean };
 
 export function IconButton({ icon, spoken, onPress, disabled = false }: { icon: string; spoken: string; onPress: () => void; disabled?: boolean }) {
   return (
@@ -40,11 +42,11 @@ export function IconButton({ icon, spoken, onPress, disabled = false }: { icon: 
   );
 }
 
-export function Chip({ label, selected, onPress, wide = false, spoken }: ChipProps) {
+export function Chip({ label, selected, onPress, wide = false, spoken, disabled = false }: ChipProps) {
   return (
     <Pressable
-      accessibilityRole="button" accessibilityLabel={spoken ?? label} accessibilityState={{ selected }} onPress={onPress}
-      style={[styles.chip, wide && styles.wide, selected && styles.selected]}
+      accessibilityRole="button" accessibilityLabel={spoken ?? label} accessibilityState={{ selected, disabled }} disabled={disabled} onPress={onPress}
+      style={[styles.chip, wide && styles.wide, selected && styles.selected, disabled && styles.faded]}
     >
       <Text style={[styles.chipText, selected && { color: colors.onAccent }]}>{label}</Text>
     </Pressable>
@@ -70,6 +72,14 @@ export function pickWall(t: Texts, mode: 'date' | 'time', wall: Date, onPick: (w
 
 export const formatDay = (wall: Date, locale: string) =>
   new Intl.DateTimeFormat(locale, { weekday: 'short', day: 'numeric', month: 'long', timeZone: 'UTC' }).format(wall);
+
+/** „seit 14:30“, an anderen Tagen „seit 27.12., 14:30“. */
+export function sinceText(entry: Entry, today: string, t: Texts): string {
+  const wall = localTime(entry.occurredAt, entry.utcOffsetMinutes);
+  const clock = wall.toISOString().slice(11, 16);
+  if (wall.toISOString().slice(0, 10) === today) return `${t.since} ${clock}`;
+  return `${t.sinceDay} ${new Intl.DateTimeFormat(t.locale, { day: 'numeric', month: 'numeric', timeZone: 'UTC' }).format(wall)}, ${clock}`;
+}
 
 export function WallPicker({ wall, t, today, onPick }: { wall: Date; t: Texts; today: Date; onPick: (wall: Date) => void }) {
   return (

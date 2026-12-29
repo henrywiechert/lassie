@@ -20,6 +20,7 @@ Alle Daten auf den Bildern sind erfunden, die Gerichte sind gezeichnet.
 
 - **Eintragen:** Essen, Befinden, Symptome, Stuhlgang (Bristol-Skala), Medikamente, Schlaf, Stress, Zyklus, Sport, Umwelt und Notizen, jeweils mit Fotos
 - **Schneller werden:** letzte und häufige Mahlzeiten oder Medikamente mit einem Tipp übernehmen, eigene Symptome anlegen
+- **Laufende Symptome:** bleiben hervorgehoben oben stehen, bis man sie mit einem Tipp beendet
 - **Produkte scannen:** Barcode lesen, Name und Zutaten von Open Food Facts übernehmen; ohne Netz wird später nachgeschlagen
 - **Verlauf:** Tage durchblättern, Einträge nachtragen, bearbeiten und löschen
 - **Erinnerungen:** abends und einige Stunden nach dem Essen

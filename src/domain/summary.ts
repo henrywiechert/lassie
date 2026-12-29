@@ -15,6 +15,12 @@ export const medicationName = ({ data }: Entry, decimal: string): string =>
 export const durationText = (minutes: number): string =>
   [minutes >= 60 ? `${Math.floor(minutes / 60)} h` : '', minutes % 60 || minutes < 60 ? `${minutes % 60} min` : ''].filter(Boolean).join(' ');
 
+/** Dauer eines Symptoms; ab zwei Tagen genügen ganze Tage. */
+export const spanText = (from: string, to: string, t: Texts): string => {
+  const minutes = Math.max(0, Math.floor((Date.parse(to) - Date.parse(from)) / 60_000));
+  return minutes < 2880 ? durationText(minutes) : `${Math.floor(minutes / 1440)} ${t.days}`;
+};
+
 /** Kurzfassung eines Eintrags für die Tagesansicht. */
 export function summaryOf(e: Entry, t: Texts, custom: CustomSymptom[]): string {
   const parts = e.type === 'medication' ? [medicationName(e, t.decimal)].filter(Boolean) : fieldsOf(e.type).flatMap((f) => {
@@ -28,7 +34,7 @@ export function summaryOf(e: Entry, t: Texts, custom: CustomSymptom[]): string {
       case 'symptom': return [symptomName(String(v), t, custom)];
       case 'multi': return [`${label}: ${(v as string[]).map((x) => t.labels.values[`${key}.${x}`]).join(', ') || t.none.toLowerCase()}`];
       case 'bool': return [v ? label : `${label}: ${t.no.toLowerCase()}`];
-      case 'instant': return [`${label} ${clockOf(String(v), e.utcOffsetMinutes)}`];
+      case 'instant': return [`${label} ${clockOf(String(v), e.utcOffsetMinutes)} (${spanText(e.occurredAt, String(v), t)})`];
       default: {
         if (f.kind === 'int' && f.duration) return [durationText(Number(v))];
         const step = t.labels.values[`${key}.${v}`];

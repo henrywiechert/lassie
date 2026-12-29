@@ -1,26 +1,29 @@
 import { randomUUID } from 'expo-crypto';
-import { useEffect, useState } from 'react';
+import { Fragment, useEffect, useState } from 'react';
 import { Alert, BackHandler, KeyboardAvoidingView, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { problemOf, withLocalTime } from '../domain/draft.ts';
 import type { CustomSymptom, Entry, Photo } from '../domain/model.ts';
 import { withIngredients, withLookup, withProduct } from '../domain/products.ts';
+import { sameOngoing } from '../domain/ongoing.ts';
 import { fieldsOf } from '../domain/schema.ts';
 import { fromTemplate, type Template } from '../domain/templates.ts';
-import { localTime, offsetAt } from '../domain/time.ts';
+import { dayOf, localTime, offsetAt } from '../domain/time.ts';
 import type { Texts } from '../i18n/index.ts';
 import { lookUp } from '../net/openFoodFacts.ts';
 import { pickPhotos, type PhotoSource } from '../media/photos.ts';
 import { FieldInput, styles as field } from './FieldInput.tsx';
 import { IngredientInput, ProductInput, TemplateInput } from './MealInput.tsx';
 import { PhotoInput } from './PhotoInput.tsx';
-import { Button, IconButton, WallPicker, colors, formatDay } from './parts.tsx';
+import { Button, IconButton, WallPicker, colors, formatDay, sinceText } from './parts.tsx';
 import { Scanner } from './Scanner.tsx';
 
 type Props = {
   initial: Entry; initialPhotos: Photo[]; isNew: boolean; t: Texts; custom: CustomSymptom[];
   onSave: (entry: Entry, photos: Photo[]) => void; onDelete: () => void; onClose: () => void; onAddSymptom: (name: string) => string;
   history: History;
+  /** Laufende Symptome, um auf doppelte hinzuweisen. */
+  ongoing: Entry[];
 };
 
 /** Was das Formular aus früheren Einträgen weiß. */
@@ -31,7 +34,7 @@ export type History = {
 
 const now = () => new Date();
 
-export function EntryForm({ initial, initialPhotos, isNew, t, custom, onSave, onDelete, onClose, onAddSymptom, history }: Props) {
+export function EntryForm({ initial, initialPhotos, isNew, t, custom, onSave, onDelete, onClose, onAddSymptom, history, ongoing }: Props) {
   const [entry, setEntry] = useState(initial);
   const [photos, setPhotos] = useState(initialPhotos);
   const [busy, setBusy] = useState(false);
@@ -40,6 +43,7 @@ export function EntryForm({ initial, initialPhotos, isNew, t, custom, onSave, on
   const [scanning, setScanning] = useState(false);
   const insets = useSafeAreaInsets();
   const result = withIngredients(entry, typed);
+  const same = isNew && entry.data.symptom ? sameOngoing(entry, ongoing) : undefined;
   const problem = problemOf(result, photos.length, now());
 
   const addProduct = async (barcode: string) => {
@@ -124,10 +128,17 @@ export function EntryForm({ initial, initialPhotos, isNew, t, custom, onSave, on
         {entry.type === 'meal' ? photoInput : null}
         {entry.products.length ? <ProductInput entry={entry} t={t} onChange={setEntry} /> : null}
         {fieldsOf(entry.type).map((f) => (
-          <FieldInput
-            key={f.name} field={f} entry={entry} t={t} custom={custom} now={now} onAddSymptom={onAddSymptom}
-            onChange={(value) => setEntry((e) => ({ ...e, data: { ...e.data, [f.name]: value } }))}
-          />
+          <Fragment key={f.name}>
+            <FieldInput
+              field={f} entry={entry} t={t} custom={custom} now={now} onAddSymptom={onAddSymptom}
+              onChange={(value) => setEntry((e) => ({ ...e, data: { ...e.data, [f.name]: value } }))} onEntry={setEntry}
+            />
+            {f.kind === 'symptom' && same ? (
+              <Text style={styles.same} accessibilityRole="alert">
+                {t.alreadyOngoing.replace('{since}', sinceText(same, dayOf(now().toISOString(), same.utcOffsetMinutes), t))}
+              </Text>
+            ) : null}
+          </Fragment>
         ))}
         {entry.type === 'meal' ? (
           <IngredientInput entry={entry} known={history.ingredients} typed={typed} t={t} onTyped={setTyped} onChange={setEntry} />
@@ -152,5 +163,6 @@ const styles = StyleSheet.create({
   title: { flex: 1, fontSize: 24, fontWeight: '700', color: colors.text },
   content: { padding: 16, paddingBottom: 32, gap: 24 },
   footer: { paddingHorizontal: 16, paddingTop: 12, gap: 8, borderTopWidth: 1, borderColor: colors.line, backgroundColor: colors.card },
+  same: { fontSize: 16, lineHeight: 23, fontWeight: '600', color: colors.accent, marginTop: -14 },
   problem: { fontSize: 15, color: colors.muted, textAlign: 'center' },
 });

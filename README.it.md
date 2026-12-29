@@ -20,6 +20,7 @@ Le schermate mostrano l'app in tedesco. Tutti i dati nelle immagini sono inventa
 
 - **Registrare:** cibo, benessere, sintomi, evacuazioni (scala di Bristol), farmaci, sonno, stress, ciclo, sport, ambiente e note, sempre con la possibilità di aggiungere foto
 - **Fare più in fretta:** riprendere con un tocco pasti o farmaci recenti e frequenti, aggiungere sintomi personali
+- **Sintomi in corso:** restano in evidenza in alto finché non si segnano come terminati con un tocco
 - **Scansionare prodotti:** leggere il codice a barre e riprendere nome e ingredienti da Open Food Facts; senza connessione la ricerca avviene più tardi
 - **Cronologia:** scorrere i giorni, aggiungere voci a posteriori, modificarle ed eliminarle
 - **Promemoria:** la sera e qualche ora dopo i pasti

@@ -14,7 +14,7 @@ Lassie ist eine Handy-App für Menschen mit Beschwerden, aber ohne Diagnose. Sie
 
 ## Stand
 
-Etappen 1 bis 5 sind umgesetzt: Datenmodell, Tagesansicht, Formulare für alle Eintragstypen, Bearbeiten, Nachtragen, Löschen, Fotos aus Kamera und Galerie, Export und Import unter „Einstellungen“, Zutaten, Vorlagen und Barcode mit Offline-Fall. Außerdem lokale Erinnerungen und ausblendbare Kategorien. Die App ist seit 2026-12-28 auf dem moto g85 im Einsatz: Dort liegen echte Daten, Tests laufen nur im Emulator (`adb -s emulator-…`, nie `-d`). Als Nächstes Etappe 6 („Alltagstest“). Noch offen: eigene Symptome umbenennen und löschen.
+Etappen 1 bis 5 sind umgesetzt: Datenmodell, Tagesansicht, Formulare für alle Eintragstypen, Bearbeiten, Nachtragen, Löschen, Fotos aus Kamera und Galerie, Export und Import unter „Einstellungen“, Zutaten, Vorlagen und Barcode mit Offline-Fall. Außerdem lokale Erinnerungen, ausblendbare Kategorien und laufende Symptome („läuft noch“). Die App ist seit 2026-12-28 auf dem moto g85 im Einsatz: Dort liegen echte Daten, Tests laufen nur im Emulator (`adb -s emulator-…`, nie `-d`). Als Nächstes Etappe 6 („Alltagstest“). Noch offen: eigene Symptome umbenennen und löschen.
 
 ## Befehle
 
@@ -58,7 +58,7 @@ React Native mit Expo und TypeScript, SQLite mit versionierten Migrationen. Andr
 - **Nur lokal:** kein Server, Konto oder Tracking. Android-Cloud-Backup bleibt aus. Einzige Netzabfrage ist Open Food Facts; über den Nutzer wird nichts außer der Produktnummer übertragen.
 - **Fotos:** alle Metadaten samt GPS entfernen, nachdem die Aufnahmezeit als Ereigniszeit vorgeschlagen wurde.
 - **Gescannte Produkte:** Zutatenliste als Kopie zum Zeitpunkt des Scans speichern und festhalten, ob eine Zutat eingegeben oder aus der Datenbank übernommen wurde.
-- **Export und Import:** Export und Wiederimport ergeben dieselben Daten; doppelter Import erzeugt keine Duplikate. Ein neues oder geändertes Feld gehört in Migration, alle Exportformate, `SCHEMA.md` und Import.
+- **Export und Import:** Export und Wiederimport ergeben dieselben Daten; doppelter Import erzeugt keine Duplikate. Ein neues oder geändertes Feld gehört in Migration, alle Exportformate, `SCHEMA.md` und Import. Alte Exporte bleiben einlesbar: `FORMAT_VERSION` erhöhen und das Feld in `ADDED_FIELDS` (`src/export/archive.ts`) eintragen.
 - **Keine medizinische Deutung:** in Version 1 keine Auswertung, Diagnosehinweise oder Kalorien.
 
 ## Entwicklungsumgebung (Mac)

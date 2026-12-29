@@ -19,7 +19,7 @@ export const it: Texts = {
     fields: {
       'meal.category': 'Tipo', 'meal.text': 'Descrizione', 'meal.portion': 'Porzione',
       'wellbeing.score': 'Benessere', 'wellbeing.symptom_free': 'Senza disturbi',
-      'symptom.symptom': 'Tipo', 'symptom.severity': 'Intensità', 'symptom.ended_at': 'Fine',
+      'symptom.symptom': 'Tipo', 'symptom.severity': 'Intensità', 'symptom.ended_at': 'Fine', 'symptom.ongoing': 'In corso',
       'stool.bristol': 'Tipo Bristol', 'stool.urgency': 'Urgenza', 'stool.pain': 'Dolore', 'stool.findings': 'Particolarità',
       'medication.name': 'Nome', 'medication.dose': 'Dose', 'medication.unit': 'Unità',
       'sleep.duration_minutes': 'Durata', 'sleep.quality': 'Qualità',
@@ -66,6 +66,15 @@ export const it: Texts = {
   time: 'Ora',
   start: 'Inizio',
   endNow: 'Finito adesso',
+  since: 'dalle',
+  sinceDay: 'dal',
+  end: 'Termina',
+  endShort: 'Adesso',
+  endOther: 'Altro orario',
+  endHelp: "Quando è finito? Le ore contano dall'inizio.",
+  alreadyOngoing: 'Questo sintomo è già in corso, {since}.',
+  duration: 'Durata',
+  days: 'giorni',
   clear: 'Cancella',
   save: 'Salva',
   back: 'Indietro',
@@ -138,7 +147,7 @@ export const it: Texts = {
   importError: 'Importazione non riuscita. Non è stato modificato nulla.',
   importProblems: {
     notLassie: "Il file non è un'esportazione di Lassie o è incompleto.",
-    newerFormat: "Il file proviene da un'altra versione dell'app.",
+    newerFormat: "Il file proviene da una versione più recente dell'app.",
   },
   problems: {
     empty: 'Basta un solo dato per salvare.',

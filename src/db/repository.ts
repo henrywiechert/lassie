@@ -105,6 +105,15 @@ export function loadDay(db: Driver, day: string): { entries: Entry[]; photos: Ph
   };
 }
 
+/** Laufende Symptome aller Tage, ältestes zuerst, mit ihren Fotos. */
+export function loadOngoing(db: Driver): { entries: Entry[]; photos: Photo[] } {
+  const ids = 'SELECT entry_id FROM detail_symptom WHERE ongoing = 1';
+  return {
+    entries: readEntries(db, `WHERE id IN (${ids})`),
+    photos: db.all(`SELECT * FROM photos WHERE entry_id IN (${ids}) ORDER BY rowid`).map(toPhoto),
+  };
+}
+
 /** Die letzten Einträge eines Typs als Grundlage für Vorlagen. */
 export const recentOf = (db: Driver, type: EntryType, limit = 300): Entry[] =>
   readEntries(db, `WHERE id IN (SELECT id FROM entries WHERE type = ? ORDER BY occurred_at DESC LIMIT ?)`, [type, limit]);

@@ -1,5 +1,6 @@
 import { strFromU8, strToU8 } from 'fflate';
 import { validate, type Dataset } from '../domain/model.ts';
+import type { EntryType } from '../domain/schema.ts';
 import { localTime } from '../domain/time.ts';
 import { schemaDoc, timeline } from './documents.ts';
 import { csvTables, photoPaths, sheetTables, toCsv } from './tables.ts';
@@ -7,7 +8,19 @@ import { toXlsx } from './xlsx.ts';
 import { zipReader, zipWriter, type Sink, type Source } from './zip.ts';
 
 /** Version des Formats von lassie.json. */
-export const FORMAT_VERSION = 1;
+export const FORMAT_VERSION = 2;
+
+/** Felder, die mit einer Formatversion dazukamen. In älteren Dateien fehlen sie und gelten als nicht erfasst. */
+const ADDED_FIELDS: { version: number; type: EntryType; field: string }[] = [
+  { version: 2, type: 'symptom', field: 'ongoing' },
+];
+
+function upgrade(entries: Dataset['entries'], from: number): Dataset['entries'] {
+  const added = ADDED_FIELDS.filter((a) => a.version > from);
+  return entries.map((e) => ({
+    ...e, data: { ...Object.fromEntries(added.filter((a) => a.type === e.type).map((a) => [a.field, null])), ...e.data },
+  }));
+}
 
 export type PhotoReader = { has(id: string): boolean; read(id: string): Uint8Array };
 
@@ -57,8 +70,9 @@ export function openArchive(source: Source): { set: Dataset; photos: PhotoReader
   if (!zip.has('lassie.json')) throw new ArchiveError('notLassie');
   const { app, formatVersion, entries, photos, customSymptoms } = JSON.parse(strFromU8(zip.read('lassie.json')));
   if (app !== 'lassie') throw new ArchiveError('notLassie');
-  if (formatVersion !== FORMAT_VERSION) throw new ArchiveError('newerFormat');
-  const set: Dataset = { entries, photos, customSymptoms };
+  if (!Number.isInteger(formatVersion) || formatVersion < 1) throw new ArchiveError('notLassie');
+  if (formatVersion > FORMAT_VERSION) throw new ArchiveError('newerFormat');
+  const set: Dataset = { entries: upgrade(entries, formatVersion), photos, customSymptoms };
   validate(set);
   const paths = photoPaths(set);
   const path = (id: string) => paths.get(id) ?? '';

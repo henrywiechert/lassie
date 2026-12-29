@@ -1,8 +1,9 @@
-import { useState } from 'react';
+import { useState, type ReactNode } from 'react';
 import { FlatList, Image, Pressable, StyleSheet, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { placeOf, type Place, type Settings } from '../db/settings.ts';
 import type { CustomSymptom, Entry, Photo } from '../domain/model.ts';
+import { isOngoing } from '../domain/ongoing.ts';
 import { ENTRY_TYPES, type EntryType } from '../domain/schema.ts';
 import { summaryOf } from '../domain/summary.ts';
 import { clockOf, shiftDay } from '../domain/time.ts';
@@ -13,9 +14,11 @@ import { Button, IconButton, colors, formatDay, pickWall } from './parts.tsx';
 type Props = {
   day: string; today: string; entries: Entry[]; photos: Photo[]; custom: CustomSymptom[]; settings: Settings; t: Texts;
   onDay: (day: string) => void; onNew: (type: EntryType) => void; onOpen: (entry: Entry) => void; onSettings: () => void;
+  /** Laufende Symptome; stehen über der Liste und bleiben beim Scrollen sichtbar. */
+  ongoing: ReactNode;
 };
 
-export function DayScreen({ day, today, entries, photos, custom, settings, t, onDay, onNew, onOpen, onSettings }: Props) {
+export function DayScreen({ day, today, entries, photos, custom, settings, t, onDay, onNew, onOpen, onSettings, ongoing }: Props) {
   const [more, setMore] = useState(false);
   const insets = useSafeAreaInsets();
   const at = (place: Place) => ENTRY_TYPES.filter((type) => placeOf(type, settings) === place);
@@ -35,9 +38,10 @@ export function DayScreen({ day, today, entries, photos, custom, settings, t, on
         </Pressable>
         <IconButton icon="›" spoken={t.nextDay} disabled={day >= today} onPress={() => onDay(shiftDay(day, 1))} />
       </View>
+      {ongoing}
       {/* Neueste oben, damit ein gerade gespeicherter Eintrag sichtbar ist. */}
       <FlatList
-        data={[...entries].reverse()} keyExtractor={(e) => e.id} contentContainerStyle={[styles.list, { paddingBottom: 16 }]}
+        data={entries.filter((e) => !isOngoing(e)).reverse()} keyExtractor={(e) => e.id} contentContainerStyle={[styles.list, { paddingBottom: 16 }]}
         ListHeaderComponent={(
           <>
           <View style={styles.actions}>
@@ -52,7 +56,7 @@ export function DayScreen({ day, today, entries, photos, custom, settings, t, on
             {day === today ? null : <Button label={`→ ${t.today}`} onPress={() => onDay(today)} />}
           </>
         )}
-        ListEmptyComponent={<Text style={styles.empty}>{t.emptyDay}</Text>}
+        ListEmptyComponent={entries.length ? undefined : <Text style={styles.empty}>{t.emptyDay}</Text>}
         renderItem={({ item }) => (
           <Pressable accessibilityRole="button" style={({ pressed }) => [styles.entry, pressed && { opacity: 0.6 }]} onPress={() => onOpen(item)}>
             <Text style={styles.clock}>{clockOf(item.occurredAt, item.utcOffsetMinutes)}</Text>

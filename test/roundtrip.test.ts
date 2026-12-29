@@ -2,10 +2,11 @@ import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { strFromU8, strToU8, unzipSync, zipSync } from 'fflate';
 import { migrate } from '../src/db/migrations.ts';
-import { load, merge } from '../src/db/repository.ts';
+import { load, loadOngoing, merge, saveEntry } from '../src/db/repository.ts';
 import { validate, type Dataset } from '../src/domain/model.ts';
+import { withEnd } from '../src/domain/ongoing.ts';
 import { ENTRY_TYPES, fieldsOf } from '../src/domain/schema.ts';
-import { openArchive, writeArchive, type PhotoReader } from '../src/export/archive.ts';
+import { FORMAT_VERSION, openArchive, writeArchive, type PhotoReader } from '../src/export/archive.ts';
 import { sample, samplePhotos } from '../src/fixtures/sample.ts';
 import { memoryDb } from './nodeDriver.ts';
 
@@ -48,6 +49,31 @@ test('Export und Wiederimport ergeben dieselben Daten', async () => {
   assert.deepEqual(before.entries.map((e) => e.id).sort(), sample.entries.map((e) => e.id).sort());
 });
 
+test('ein Export der Formatversion 1 lässt sich weiter einlesen', async () => {
+  const files = unzipSync(await exportZip(sample, samplePhotos));
+  const json = JSON.parse(strFromU8(files['lassie.json']!));
+  json.formatVersion = 1;
+  for (const e of json.entries) delete e.data.ongoing; // das Feld gab es noch nicht
+  const zip = (content: object) => zipSync({ ...files, 'lassie.json': strToU8(JSON.stringify(content)) });
+  const { set, photos } = readZip(zip(json));
+  const expected = copy();
+  for (const e of expected.entries) if (e.type === 'symptom') e.data.ongoing = null;
+  const [db, target] = [memoryDb(), memoryDb()];
+  merge(db, expected);
+  merge(target, set);
+  assert.deepEqual(load(target), load(db));
+  assert.ok(photos.has('foto-1'));
+  assert.throws(() => readZip(zip({ ...json, formatVersion: FORMAT_VERSION }))); // in einer aktuellen Datei darf nichts fehlen
+});
+
+test('ein alter Export macht ein beendetes Symptom nicht wieder laufend', () => {
+  const db = filled();
+  const e = load(db).entries.find((x) => x.id === 'beispiel-4')!;
+  saveEntry(db, { ...withEnd(e, '2026-12-27T12:00:00.000Z'), updatedAt: '2026-12-27T12:00:00.000Z' }, []);
+  assert.equal(merge(db, sample).updated, 0);
+  assert.equal(loadOngoing(db).entries.length, 0);
+});
+
 test('doppelter Import erzeugt keine Duplikate', () => {
   const db = filled();
   const before = load(db);
@@ -87,7 +113,7 @@ test('ungültige Werte werden abgelehnt und nichts wird gespeichert', () => {
 
 test('fremde oder neuere Exporte werden abgelehnt', () => {
   assert.throws(() => readZip(zipSync({ 'a.txt': strToU8('x') })), { reason: 'notLassie' });
-  const newer = zipSync({ 'lassie.json': strToU8(JSON.stringify({ app: 'lassie', formatVersion: 2 })) });
+  const newer = zipSync({ 'lassie.json': strToU8(JSON.stringify({ app: 'lassie', formatVersion: FORMAT_VERSION + 1 })) });
   assert.throws(() => readZip(newer), { reason: 'newerFormat' });
 });
 

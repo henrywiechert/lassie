@@ -29,8 +29,17 @@ test('Update von Version 1 behält alle Daten', () => {
     all: (sql, params = []) => raw.prepare(sql).all(...params).map((r) => ({ ...r })) as ReturnType<Driver['all']>,
   };
   migrate(db, 1);
-  merge(db, sample);
-  const before = load(db);
+  // Stand von Version 1: dieselben Daten, aber nur die damaligen Tabellen und Spalten.
+  const full = memoryDb();
+  merge(full, sample);
+  for (const { name } of db.all(`SELECT name FROM sqlite_master WHERE type = 'table' ORDER BY name = 'entries' DESC`)) {
+    const columns = db.all(`PRAGMA table_info(${name})`).map((c) => String(c.name));
+    for (const row of full.all(`SELECT ${columns.join(', ')} FROM ${name}`)) {
+      db.run(`INSERT INTO ${name} (${columns.join(', ')}) VALUES (${columns.map(() => '?').join(', ')})`, columns.map((c) => row[c]!));
+    }
+  }
+  const before = load(full);
+  for (const e of before.entries) if (e.type === 'symptom') e.data.ongoing = null; // bisherige Symptome laufen nicht plötzlich
   migrate(db);
   assert.equal(db.all('PRAGMA user_version')[0]!.user_version, MIGRATIONS.length);
   assert.deepEqual(load(db), before);

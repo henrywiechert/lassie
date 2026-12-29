@@ -1,6 +1,6 @@
 # Lassie – Projektplan
 
-Stand: 2026-12-28 · Status: Entwurf nach dem ersten Interview
+Stand: 2026-12-29 · Status: Entwurf nach dem ersten Interview
 
 ## Ziel
 
@@ -37,7 +37,7 @@ Alle Einträge haben: ID, Ereigniszeit, Eingabezeit, Zeitzone, Notiz, optional F
 |---|---|
 | Mahlzeit / Snack / Getränk | Text, Zutaten, Portion (klein / normal / groß), gescannte Produkte |
 | Befinden | Skala 0–10 (0 = sehr schlecht, 10 = sehr gut), Schalter „beschwerdefrei“ |
-| Symptom | Art, Stärke 1–10, Beginn, optional Ende |
+| Symptom | Art, Stärke 1–10, Beginn, optional Ende oder „läuft noch“ |
 | Stuhlgang | Bristol-Typ 1–7, Drang, Schmerz, Auffälligkeiten (z. B. Blut, Schleim) |
 | Medikament | Name, Dosis, Einheit |
 | Schlaf | Dauer, Qualität |
@@ -49,6 +49,7 @@ Alle Einträge haben: ID, Ereigniszeit, Eingabezeit, Zeitzone, Notiz, optional F
 ### Regeln für gute Daten
 
 - „Nicht erfasst“ und „keine Beschwerden“ sind unterscheidbar. Leere Felder bleiben leer und werden nie zu 0.
+- Ein Symptom ist ohne weitere Angabe ein einzelnes Ereignis, das Ende ist dann nicht erfasst. „Läuft noch“ wird ausdrücklich gewählt und nie automatisch beendet, damit keine erfundenen Dauern entstehen.
 - Nachträge sind an der Differenz zwischen Ereignis- und Eingabezeit erkennbar.
 - Bei Galeriefotos wird die Aufnahmezeit als Ereigniszeit vorgeschlagen. Danach werden die Metadaten samt GPS entfernt.
 - Zutatenlisten gescannter Produkte werden als Kopie zum Zeitpunkt des Scans gespeichert, da sich Rezepturen ändern.
@@ -60,7 +61,8 @@ Alle Einträge haben: ID, Ereigniszeit, Eingabezeit, Zeitzone, Notiz, optional F
 2. **Erfassen:** Zeit steht auf „jetzt“ und ist änderbar. Speichern geht schon mit einer einzigen Angabe.
 3. **Wiederholen:** letzte und häufige Mahlzeiten mit einem Tipp übernehmen.
 4. **Verlauf:** frühere Tage ansehen, bearbeiten, nachtragen, löschen.
-5. **Einstellungen:** Erinnerungen, sichtbare Kategorien, eigene Symptome, Export und Import.
+5. **Laufende Symptome:** stehen an jedem Tag hervorgehoben über der Liste, eine Zeile pro Symptom mit Beginn und bisheriger Dauer; in der Zeitachse des Tages erst nach dem Ende. „Beenden“ bietet jetzt, 1, 2, 3 oder 5 Stunden ab Beginn, eine andere Zeit oder Dauer und Löschen. Läuft dasselbe Symptom schon, weist das Formular darauf hin.
+6. **Einstellungen:** Erinnerungen, sichtbare Kategorien, eigene Symptome, Export und Import.
 
 ## Technik
 
@@ -84,7 +86,7 @@ Alle Einträge haben: ID, Ereigniszeit, Eingabezeit, Zeitzone, Notiz, optional F
 | `photos/` | Bilder, Dateiname enthält Datum und Eintrags-ID |
 | `SCHEMA.md` | Bedeutung, Einheiten und Skalen aller Felder |
 
-Ein wiederholter Import erzeugt keine Duplikate. Die ZIP ist unverschlüsselt und enthält Gesundheitsdaten; die App weist beim Teilen darauf hin.
+Ein wiederholter Import erzeugt keine Duplikate. Exporte älterer App-Versionen bleiben einlesbar: Kommt ein Feld dazu, steigt die Formatversion, und in älteren Dateien gilt das Feld als nicht erfasst. Die ZIP ist unverschlüsselt und enthält Gesundheitsdaten; die App weist beim Teilen darauf hin.
 
 ## Etappen
 
@@ -107,6 +109,3 @@ Auswertung in der App, KI-Fotoerkennung, Kalorien, Diagnosehinweise, Cloud-Sync,
 ## Offene Punkte
 
 - Vorschlag: Hinweis beim ersten Start, vor einer ärztlichen Abklärung nicht auf eigene Faust Lebensmittel wegzulassen (glutenfreie Ernährung kann z. B. einen Zöliakie-Test verfälschen)
-- Vorschlag: laufende Ereignisse. Ein Symptom mit Beginn, aber ohne Ende (z. B. Bauchschmerzen) gilt als laufend und steht in einer eigenen Liste, bis man es beendet. So wird das Beenden nicht vergessen.
-  - Wird ein laufendes Symptom nicht beendet, bekommt es nach einer längeren Frist (etwa 2 Tage) eine angenommene Dauer (etwa 2 Stunden) und verschwindet aus der Liste.
-  - Zu klären: „läuft noch“ und „Ende nicht erfasst“ müssen unterscheidbar bleiben, ebenso ein angenommenes Ende von einem eingegebenen. Beides bräuchte eigene Angaben, die auch in Export und Import gehören.

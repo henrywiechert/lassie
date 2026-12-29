@@ -27,7 +27,7 @@ export const sample: Dataset = {
     }),
     entry(2, 'wellbeing', '2026-12-27T08:00:00.000Z', { score: 0, symptom_free: false }),
     entry(3, 'symptom', '2026-12-27T09:30:00.000Z', { symptom: 'bloating', severity: 4, ended_at: '2026-12-27T11:00:00.000Z' }),
-    entry(4, 'symptom', '2026-12-27T10:00:00.000Z', { symptom: 'eigen-1' }, { note: 'erste Zeile\nzweite Zeile' }),
+    entry(4, 'symptom', '2026-12-27T10:00:00.000Z', { symptom: 'eigen-1', ongoing: true }, { note: 'erste Zeile\nzweite Zeile' }),
     entry(5, 'stool', '2026-12-27T11:00:00.000Z', { bristol: 6, pain: 0, findings: [] }),
     entry(6, 'medication', '2026-12-27T12:00:00.000Z', { name: 'Beispielpräparat', dose: 0.5, unit: 'mg' }),
     entry(7, 'sleep', '2026-12-27T05:30:00.000Z', { duration_minutes: 430, quality: 3 }, { recordedAt: '2026-12-27T19:00:00.000Z', updatedAt: '2026-12-27T19:00:00.000Z' }),

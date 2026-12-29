@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { StyleSheet, Text, TextInput, View } from 'react-native';
 import type { CustomSymptom, Entry, Value } from '../domain/model.ts';
+import { endAfter, isOngoing, quickEnds, withEnd, withOngoing } from '../domain/ongoing.ts';
 import { SYMPTOM_GROUPS, type Field } from '../domain/schema.ts';
 import { symptomName } from '../domain/summary.ts';
 import { localTime } from '../domain/time.ts';
@@ -9,12 +10,13 @@ import { Button, Chip, Chips, WallPicker, colors } from './parts.tsx';
 
 type Props = {
   field: Field; entry: Entry; t: Texts; custom: CustomSymptom[]; now: () => Date;
-  onChange: (value: Value) => void; onAddSymptom: (name: string) => string;
+  onChange: (value: Value) => void; onEntry: (entry: Entry) => void; onAddSymptom: (name: string) => string;
 };
 
 /** Eingabe zu einem Feld der Felddefinition. Nochmaliges Antippen leert die Auswahl wieder. */
 export function FieldInput(props: Props) {
-  const { field, entry, t, onChange, now } = props;
+  const { field, entry, t, onChange } = props;
+  if (field.name === 'ongoing') return null; // steht als Auswahl beim Ende
   const key = `${entry.type}.${field.name}`;
   const value = entry.data[field.name]!;
   const label = t.labels.fields[key]!;
@@ -58,17 +60,8 @@ export function FieldInput(props: Props) {
       }
       case 'symptom':
         return <SymptomInput {...props} />;
-      case 'instant': {
-        const offset = entry.utcOffsetMinutes;
-        const today = localTime(now().toISOString(), offset);
-        if (typeof value !== 'string') return <Chips><Chip label={t.endNow} selected={false} onPress={() => onChange(now().toISOString())} /></Chips>;
-        return (
-          <View style={styles.row}>
-            <WallPicker wall={localTime(value, offset)} t={t} today={today} onPick={(w) => onChange(new Date(w.getTime() - offset * 60_000).toISOString())} />
-            <Button label={t.clear} onPress={() => onChange(null)} />
-          </View>
-        );
-      }
+      case 'instant':
+        return <EndInput {...props} />;
       default: {
         const { min, max } = field;
         if (field.kind === 'int' && field.duration) return <DurationInput label={label} value={value as number | null} t={t} onChange={onChange} />;
@@ -89,6 +82,45 @@ export function FieldInput(props: Props) {
       <Text style={styles.label}>{label}</Text>
       {t.labels.helps[key] ? <Text style={styles.help}>{t.labels.helps[key]}</Text> : null}
       {input()}
+    </View>
+  );
+}
+
+/** Ende eines Symptoms: läuft noch, jetzt, nach einer Dauer ab Beginn oder zu einer Uhrzeit. Ohne Angabe bleibt es ein einzelnes Ereignis. */
+function EndInput({ field, entry, t, now, onEntry }: Props) {
+  const [picked, setPicked] = useState(0); // die Dauer neu anzeigen, wenn sich das Ende anders als durch Tippen ändert
+  const value = entry.data[field.name];
+  const offset = entry.utcOffsetMinutes;
+  if (typeof value !== 'string') {
+    const quick = quickEnds(entry, now());
+    return (
+      <Chips>
+        <Chip label={t.labels.fields['symptom.ongoing']!} selected={isOngoing(entry)} onPress={() => onEntry(withOngoing(entry, !isOngoing(entry)))} />
+        <Chip label={t.endNow} selected={false} onPress={() => onEntry(withEnd(entry, now().toISOString()))} />
+        {quick.some((q) => q.endedAt) ? quick.map(({ hours, endedAt }) => (
+          <Chip key={hours} label={`${hours} h`} selected={false} disabled={!endedAt} onPress={() => onEntry(withEnd(entry, endedAt))} />
+        )) : null}
+      </Chips>
+    );
+  }
+  const minutes = Math.max(0, Math.round((Date.parse(value) - Date.parse(entry.occurredAt)) / 60_000));
+  return (
+    <View style={styles.group}>
+      <View style={styles.row}>
+        <WallPicker
+          wall={localTime(value, offset)} t={t} today={localTime(now().toISOString(), offset)}
+          onPick={(w) => {
+            onEntry(withEnd(entry, new Date(w.getTime() - offset * 60_000).toISOString()));
+            setPicked(picked + 1);
+          }}
+        />
+        <Button label={t.clear} onPress={() => onEntry(withEnd(entry, null))} />
+      </View>
+      <Text style={styles.help}>{t.duration}</Text>
+      <DurationInput
+        key={`${entry.occurredAt} ${picked}`} label={t.duration} value={minutes} t={t}
+        onChange={(m) => typeof m === 'number' && onEntry(withEnd(entry, endAfter(entry, m)))}
+      />
     </View>
   );
 }

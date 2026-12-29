@@ -97,9 +97,9 @@ test('Italienisch und Englisch decken alle Beschriftungen ab', () => {
 
 test('Kurzfassung in allen Sprachen', () => {
   const byId = (id: string) => sample.entries.find((e) => e.id === id)!;
-  assert.equal(summaryOf(byId('beispiel-3'), de, []), 'Blähbauch · Stärke 4/10 · Ende 12:00');
-  assert.equal(summaryOf(byId('beispiel-3'), italian, []), 'Pancia gonfia · Intensità 4/10 · Fine 12:00');
-  assert.equal(summaryOf(byId('beispiel-3'), en, []), 'Bloating · Severity 4/10 · End 12:00');
+  assert.equal(summaryOf(byId('beispiel-3'), de, []), 'Blähbauch · Stärke 4/10 · Ende 12:00 (1 h 30 min)');
+  assert.equal(summaryOf(byId('beispiel-3'), italian, []), 'Pancia gonfia · Intensità 4/10 · Fine 12:00 (1 h 30 min)');
+  assert.equal(summaryOf(byId('beispiel-3'), en, []), 'Bloating · Severity 4/10 · End 12:00 (1 h 30 min)');
   assert.equal(summaryOf(byId('beispiel-6'), en, []), 'Beispielpräparat 0.5 mg');
   assert.equal(summaryOf(byId('beispiel-2'), de, []), '0/10 · Beschwerdefrei: nein');
 });

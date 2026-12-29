@@ -73,6 +73,7 @@ export function validate(set: Dataset, knownSymptoms: Iterable<string> = []): vo
       const v = e.data[f.name];
       check(v === null || (v !== undefined && fits(f, v, custom)), `${at}: Feld ${f.name} ungültig`);
     }
+    check(e.data.ongoing !== true || e.data.ended_at === null, `${at}: läuft noch, hat aber ein Ende`);
     check(e.type === 'meal' || (e.ingredients.length === 0 && e.products.length === 0), `${at}: Zutaten nur bei Mahlzeiten`);
     const productIds = new Set(e.products.map((p) => p.id));
     check(productIds.size === e.products.length, `${at}: Produkt doppelt`);

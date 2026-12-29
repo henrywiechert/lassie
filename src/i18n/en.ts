@@ -19,7 +19,7 @@ export const en: Texts = {
     fields: {
       'meal.category': 'Type', 'meal.text': 'Description', 'meal.portion': 'Portion',
       'wellbeing.score': 'Wellbeing', 'wellbeing.symptom_free': 'Symptom-free',
-      'symptom.symptom': 'Type', 'symptom.severity': 'Severity', 'symptom.ended_at': 'End',
+      'symptom.symptom': 'Type', 'symptom.severity': 'Severity', 'symptom.ended_at': 'End', 'symptom.ongoing': 'Ongoing',
       'stool.bristol': 'Bristol type', 'stool.urgency': 'Urgency', 'stool.pain': 'Pain', 'stool.findings': 'Noticeable signs',
       'medication.name': 'Name', 'medication.dose': 'Dose', 'medication.unit': 'Unit',
       'sleep.duration_minutes': 'Duration', 'sleep.quality': 'Quality',
@@ -66,6 +66,15 @@ export const en: Texts = {
   time: 'Time',
   start: 'Start',
   endNow: 'Ended just now',
+  since: 'since',
+  sinceDay: 'since',
+  end: 'End',
+  endShort: 'Now',
+  endOther: 'Other time',
+  endHelp: 'When was it over? Hours count from the start.',
+  alreadyOngoing: 'This symptom is already ongoing, {since}.',
+  duration: 'Duration',
+  days: 'days',
   clear: 'Clear',
   save: 'Save',
   back: 'Back',
@@ -138,7 +147,7 @@ export const en: Texts = {
   importError: 'The import failed. Nothing was changed.',
   importProblems: {
     notLassie: 'The file is not a Lassie export or is incomplete.',
-    newerFormat: 'The file comes from a different version of the app.',
+    newerFormat: 'The file comes from a newer version of the app.',
   },
   problems: {
     empty: 'One detail is enough to save.',

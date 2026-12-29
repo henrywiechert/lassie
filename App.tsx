@@ -7,10 +7,11 @@ import { Alert, AppState, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 import type { Driver } from './src/db/driver.ts';
 import { openLassieDb } from './src/db/expo.ts';
-import { addCustomSymptom, deleteEntry, loadCustomSymptoms, loadDay, ownProduct, photoIds, recentOf, saveEntry, usedIngredients } from './src/db/repository.ts';
+import { addCustomSymptom, deleteEntry, loadCustomSymptoms, loadDay, loadOngoing, ownProduct, photoIds, recentOf, saveEntry, usedIngredients } from './src/db/repository.ts';
 import { loadSettings, saveSettings, type Settings } from './src/db/settings.ts';
 import { newEntry } from './src/domain/draft.ts';
 import type { Entry, Photo } from './src/domain/model.ts';
+import { withEnd } from './src/domain/ongoing.ts';
 import { dayOf, offsetAt } from './src/domain/time.ts';
 import { templatesOf } from './src/domain/templates.ts';
 import { useTexts } from './src/i18n/index.ts';
@@ -21,6 +22,7 @@ import { resolvePending } from './src/net/pending.ts';
 import { cancelAfterMeal, cancelAllAfterMeal, planAfterMeal, planEvening } from './src/reminders/notifications.ts';
 import { DayScreen } from './src/ui/DayScreen.tsx';
 import { EntryForm, type History } from './src/ui/EntryForm.tsx';
+import { OngoingList } from './src/ui/OngoingList.tsx';
 import { SettingsScreen } from './src/ui/SettingsScreen.tsx';
 
 function openDb(): Driver | null {
@@ -161,6 +163,7 @@ function Main({ db }: { db: Driver }) {
     return id;
   };
 
+  const ongoing = loadOngoing(db);
   if (form) {
     return (
       <EntryForm
@@ -168,7 +171,7 @@ function Main({ db }: { db: Driver }) {
         onDelete={() => attempt(() => {
           deleteEntry(db, form.entry.id);
           cancelAfterMeal(form.entry.id).catch(console.error);
-        })} onAddSymptom={addSymptom}
+        })} onAddSymptom={addSymptom} ongoing={ongoing.entries}
       />
     );
   }
@@ -180,12 +183,27 @@ function Main({ db }: { db: Driver }) {
     return <SettingsScreen db={db} t={t} settings={prefs} onChange={change} onClose={close} />;
   }
   const { entries, photos } = loadDay(db, day);
+  // Laufende Symptome können an einem anderen Tag begonnen haben, darum kommen ihre Fotos nicht aus der Tagesansicht.
+  const ongoingPhotos = (entry: Entry) => ongoing.photos.filter((p) => p.entryId === entry.id);
+  const update = (work: () => void) => {
+    attempt(work);
+    redraw((n) => n + 1);
+  };
   return (
     <DayScreen
       day={day} today={today} entries={entries} photos={photos} custom={custom} settings={prefs} t={t} onDay={setDay}
       onNew={(type) => setForm({ entry: newEntry(randomUUID(), type, day, new Date(), zone()), photos: [], isNew: true })}
       onOpen={(entry) => setForm({ entry, photos: photos.filter((p) => p.entryId === entry.id), isNew: false })}
       onSettings={() => setSettings(true)}
+      ongoing={(
+        <OngoingList
+          entries={ongoing.entries} today={today} custom={custom} t={t}
+          onOpen={(entry) => setForm({ entry, photos: ongoingPhotos(entry), isNew: false })}
+          onEnd={(entry, endedAt) => update(() => saveEntry(db, { ...withEnd(entry, endedAt), updatedAt: new Date().toISOString() }, ongoingPhotos(entry)))}
+          onEndOther={(entry) => setForm({ entry: withEnd(entry, new Date().toISOString()), photos: ongoingPhotos(entry), isNew: false })}
+          onDelete={(entry) => update(() => deleteEntry(db, entry.id))}
+        />
+      )}
     />
   );
 }
