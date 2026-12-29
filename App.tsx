@@ -7,10 +7,14 @@ import { Alert, AppState, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 import type { Driver } from './src/db/driver.ts';
 import { openLassieDb } from './src/db/expo.ts';
-import { addCustomSymptom, deleteEntry, loadCustomSymptoms, loadDay, loadOngoing, ownProduct, photoIds, recentOf, saveEntry, usedIngredients } from './src/db/repository.ts';
-import { loadSettings, saveSettings, type Settings } from './src/db/settings.ts';
+import {
+  addCustomSymptom, deleteCompleteDay, deleteEntry, isComplete, loadCustomSymptoms, loadDay, loadOngoing, ownProduct, photoIds, recentOf,
+  saveCompleteDay, saveEntry, usedIngredients,
+} from './src/db/repository.ts';
+import { loadSettings, placeOf, saveSettings, type Settings } from './src/db/settings.ts';
 import { newEntry } from './src/domain/draft.ts';
 import type { Entry, Photo } from './src/domain/model.ts';
+import { ENTRY_TYPES } from './src/domain/schema.ts';
 import { withEnd, withReading } from './src/domain/ongoing.ts';
 import { dayOf, offsetAt } from './src/domain/time.ts';
 import { templatesOf } from './src/domain/templates.ts';
@@ -192,12 +196,21 @@ function Main({ db }: { db: Driver }) {
     redraw((n) => n + 1);
   };
   const updateOngoing = (entry: Entry) => update(() => saveEntry(db, { ...entry, updatedAt: new Date().toISOString() }, ongoingPhotos(entry)));
+  // Gilt nur für Kategorien, die auf der Startseite stehen: Für ausgeblendete sagt „vollständig“ nichts aus.
+  const setComplete = (complete: boolean) => update(() => {
+    if (!complete) return deleteCompleteDay(db, day);
+    const at = new Date();
+    saveCompleteDay(db, {
+      day, confirmedAt: at.toISOString(), timeZone: zone(), utcOffsetMinutes: offsetAt(at.getTime(), zone()),
+      types: ENTRY_TYPES.filter((type) => placeOf(type, prefs) !== 'off'),
+    });
+  });
   return (
     <DayScreen
       day={day} today={today} entries={entries} photos={photos} custom={custom} settings={prefs} t={t} onDay={setDay}
       onNew={(type) => setForm({ entry: newEntry(randomUUID(), type, day, new Date(), zone()), photos: [], isNew: true })}
       onOpen={(entry) => setForm({ entry, photos: photos.filter((p) => p.entryId === entry.id), isNew: false })}
-      onSettings={() => setSettings(true)}
+      onSettings={() => setSettings(true)} complete={isComplete(db, day)} onComplete={setComplete}
       ongoing={(
         <OngoingList
           entries={ongoing.entries} today={today} custom={custom} t={t}

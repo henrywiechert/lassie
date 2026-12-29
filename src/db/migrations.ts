@@ -30,6 +30,8 @@ export const MIGRATIONS: string[] = [
   `ALTER TABLE detail_symptom ADD COLUMN ongoing INTEGER;`,
   `CREATE TABLE severity_readings (entry_id TEXT NOT NULL REFERENCES entries(id) ON DELETE CASCADE, at TEXT NOT NULL,
      severity INTEGER NOT NULL, PRIMARY KEY (entry_id, at));`,
+  `CREATE TABLE complete_days (day TEXT PRIMARY KEY, confirmed_at TEXT NOT NULL, time_zone TEXT NOT NULL,
+     utc_offset_minutes INTEGER NOT NULL, types TEXT NOT NULL);`,
 ];
 
 export function migrate(db: Driver, target = MIGRATIONS.length): void {

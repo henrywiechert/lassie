@@ -38,18 +38,25 @@ function line(e: Entry, set: Dataset, photos: string[]): string {
 }
 
 export function timeline(set: Dataset): string {
-  const out = ['# Lassie – Zeitachse', '', 'Uhrzeiten sind Ortszeit. Nicht genannte Angaben wurden nicht erfasst; das bedeutet nicht „keine Beschwerden“.'];
+  const out = ['# Lassie – Zeitachse', '', 'Uhrzeiten sind Ortszeit. Nicht genannte Angaben wurden nicht erfasst; das bedeutet nicht „keine Beschwerden“.',
+    'Steht bei einem Tag „Tag vollständig“, fehlt für die genannten Kategorien bis zur Uhrzeit der Bestätigung nichts.'];
   const paths = photoPaths(set);
   const photos = new Map<string, string[]>();
   for (const p of set.photos) photos.set(p.entryId, [...(photos.get(p.entryId) ?? []), paths.get(p.id)!]);
-  let day = '';
+  const complete = new Map(set.completeDays.map((d) => [d.day, d]));
+  const days = new Map<string, Entry[]>(set.completeDays.map((d) => [d.day, []])); // auch bestätigte Tage ohne Einträge
   for (const e of set.entries) {
-    const next = localTime(e.occurredAt, e.utcOffsetMinutes).toISOString().slice(0, 10);
-    if (next !== day) {
-      day = next;
-      out.push('', `## ${day}`, '');
+    const day = localTime(e.occurredAt, e.utcOffsetMinutes).toISOString().slice(0, 10);
+    days.set(day, [...(days.get(day) ?? []), e]);
+  }
+  for (const [day, entries] of [...days].sort(([a], [b]) => a.localeCompare(b))) {
+    out.push('', `## ${day}`, '');
+    const d = complete.get(day);
+    if (d) {
+      const at = localTime(d.confirmedAt, d.utcOffsetMinutes).toISOString().slice(0, 16).replace('T', ' ');
+      out.push(`**Tag vollständig**, bestätigt ${at} Uhr, für: ${d.types.map((x) => TYPES[x].label).join(', ')}.${entries.length ? '' : ' Keine Einträge.'}`, ...(entries.length ? [''] : []));
     }
-    out.push(line(e, set, photos.get(e.id) ?? []));
+    out.push(...entries.map((e) => line(e, set, photos.get(e.id) ?? [])));
   }
   return out.join('\n') + '\n';
 }
@@ -95,6 +102,15 @@ export function schemaDoc(): string {
     '',
     '- `at`: Zeitpunkt (UTC, ISO 8601)',
     '- `severity`: Zahl 1–10, gleiche Skala wie beim Symptom',
+    '',
+    '## complete_days',
+    '',
+    'Tage, für die bestätigt wurde, dass nichts fehlt. Nur dort bedeutet ein fehlender Eintrag „nicht vorgekommen“, zum Beispiel nichts gegessen. Ein Tag ohne Zeile ist nicht bestätigt; ob etwas fehlt, ist dann unbekannt.',
+    '',
+    '- `day`: Datum vor Ort',
+    '- `confirmed_at`: Zeitpunkt der Bestätigung (UTC). Was am selben Tag danach geschah, ist nicht abgedeckt',
+    '- `time_zone`, `utc_offset_minutes`: Zeitzone und Versatz bei der Bestätigung',
+    '- `types`: Kategorien, für die die Bestätigung gilt, mit `;` getrennt. In der App ausgeblendete Kategorien fehlen hier',
     '',
     '## ingredients, products, photos, custom_symptoms',
     '',

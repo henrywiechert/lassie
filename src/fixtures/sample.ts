@@ -16,6 +16,10 @@ export const samplePhotos = { has: (id: string) => files.has(id), read: (id: str
 
 export const sample: Dataset = {
   customSymptoms: [{ id: 'eigen-1', name: 'Kribbeln, "links"' }],
+  completeDays: [
+    { day: '2026-12-26', confirmedAt: '2026-12-27T07:00:00.000Z', timeZone: 'Europe/Berlin', utcOffsetMinutes: 60, types: ['meal', 'symptom'] },
+    { day: '2026-12-27', confirmedAt: '2026-12-27T21:15:00.000Z', timeZone: 'Europe/Berlin', utcOffsetMinutes: 60, types: ['meal', 'wellbeing', 'symptom', 'stool'] },
+  ],
   photos: [{ id: 'foto-1', entryId: 'beispiel-1', takenAt: '2026-12-27T07:10:00.000Z' }],
   entries: [
     entry(1, 'meal', '2026-12-27T07:10:00.000Z', { category: 'meal', text: 'Müsli mit <Obst> & Joghurt', portion: 'normal' }, {

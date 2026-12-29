@@ -53,6 +53,7 @@ test('ein Export der Formatversion 1 lässt sich weiter einlesen', async () => {
   const files = unzipSync(await exportZip(sample, samplePhotos));
   const json = JSON.parse(strFromU8(files['lassie.json']!));
   json.formatVersion = 1;
+  delete json.completeDays;
   for (const e of json.entries) { // beides gab es noch nicht
     delete e.data.ongoing;
     delete e.readings;
@@ -60,6 +61,7 @@ test('ein Export der Formatversion 1 lässt sich weiter einlesen', async () => {
   const zip = (content: object) => zipSync({ ...files, 'lassie.json': strToU8(JSON.stringify(content)) });
   const { set, photos } = readZip(zip(json));
   const expected = copy();
+  expected.completeDays = [];
   for (const e of expected.entries) {
     e.readings = [];
     if (e.type === 'symptom') e.data.ongoing = null;
@@ -76,6 +78,7 @@ test('ein Export der Formatversion 2 behält „läuft noch“ und hat keinen Ve
   const files = unzipSync(await exportZip(sample, samplePhotos));
   const json = JSON.parse(strFromU8(files['lassie.json']!));
   json.formatVersion = 2;
+  delete json.completeDays;
   for (const e of json.entries) delete e.readings;
   const { set } = readZip(zipSync({ ...files, 'lassie.json': strToU8(JSON.stringify(json)) }));
   const e = set.entries.find((x) => x.id === 'beispiel-4')!;

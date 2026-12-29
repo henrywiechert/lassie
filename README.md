@@ -35,6 +35,7 @@ Der [Export](#export) enthält deshalb alle Einträge und Fotos, samt einer Besc
 - **Laufende Symptome:** bleiben hervorgehoben oben stehen, bis man sie beendet; ändert sich die Stärke, genügen zwei Tipps, und der neue Wert steht mit Uhrzeit in den Daten
 - **Produkte scannen:** Barcode lesen, Name und Zutaten von Open Food Facts übernehmen; ohne Netz wird später nachgeschlagen
 - **Verlauf:** Tage durchblättern, Einträge nachtragen, bearbeiten und löschen
+- **Tag vollständig:** mit einem Tipp bestätigen, dass nichts fehlt; so lässt sich später „nichts gegessen“ von „nicht eingetragen“ unterscheiden
 - **Erinnerungen:** abends und einige Stunden nach dem Essen
 - **Anpassen:** Deutsch, Italienisch oder Englisch, Startseite nach eigenen Kategorien
 - **Export und Import:** alle Daten samt Fotos in einer ZIP-Datei, die auch als Sicherung dient
