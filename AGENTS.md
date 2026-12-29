@@ -24,9 +24,10 @@ npm run typecheck
 npm run lint              # ESLint mit der Expo-Konfiguration; auch Warnungen gelten als Fehler
 npm run beispiel-export   # Export mit erfundenen Daten nach dist/
 npm run apk               # signierte APK nach dist/lassie.apk; setzt JDK und SDK selbst
+node scripts/pruefe-apk.ts dist/lassie.apk   # Datenschutz-Prüfung, läuft beim Bauen mit
 ```
 
-Tests, Typprüfung, Linter und ein Android-Bundle laufen auch auf GitHub, bei jedem Pull Request und jedem Push auf `master` (`.github/workflows/pruefung.yml`). Die signierte APK entsteht nur lokal: Das Repository ist öffentlich, der Schlüssel gehört nicht zu GitHub.
+Tests, Typprüfung, Linter und ein Android-Bundle laufen auch auf GitHub, bei jedem Pull Request und jedem Push auf `master` (`.github/workflows/pruefung.yml`). Ändern sich Pakete, `app.json`, `plugins/` oder die Bauskripte, baut GitHub zusätzlich die Android-App mit einem Wegwerf-Schlüssel (`.github/workflows/android.yml`) und prüft sie mit `scripts/pruefe-apk.ts`: nur die dort begründeten Berechtigungen, Cloud-Backup aus, kein Push, keine Statistik, nichts Neues für andere Apps offen. Schlägt das nach einem Paket-Update an, zuerst die Ursache entfernen; die Liste nur erweitern, wenn die App es wirklich braucht. Die signierte APK entsteht nur lokal: Das Repository ist öffentlich, der Schlüssel gehört nicht zu GitHub.
 
 `android/` wird beim Bauen der APK erzeugt und nicht von Hand bearbeitet. Schlüssel und Passwort liegen außerhalb des Projekts in `~/.lassie/`. Nie ins Repository übernehmen, nie ausgeben und nie neu erzeugen: Mit einem anderen Schlüssel lässt sich die App nur nach Deinstallation (Datenverlust) installieren. Aus demselben Grund bleibt die Kennung `app.lassie.privat`.
 
