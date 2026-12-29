@@ -4,9 +4,11 @@
 
 [Deutsch](README.md) · **Italiano** · [English](README.en.md)
 
-Un'app Android per chi ha disturbi ma non ha ancora una diagnosi. Registra pasti, benessere, sintomi, evacuazioni e altri fattori, per poter cercare in seguito eventuali correlazioni. L'analisi avviene fuori dall'app, con Excel, Python, R o un modello di IA.
+Un'app Android per chi ha disturbi ma non ha ancora una diagnosi. Registra pasti, benessere, sintomi, evacuazioni e altri fattori, per poter cercare in seguito eventuali correlazioni.
 
-**Idea di fondo:** registrare una voce richiede al massimo 10 secondi. Basta un solo dato, i dettagli si possono aggiungere dopo.
+**Raccogliere sul telefono, analizzare al computer.** Lassie non cerca correlazioni da sola. L'app serve a raccogliere quanti più dati possibile, e di buona qualità, perché strumenti potenti possano poi ricavarne qualcosa.
+
+**Perché funzioni nella vita di tutti i giorni:** registrare una voce richiede al massimo 10 secondi. Basta un solo dato, i dettagli si possono aggiungere dopo.
 
 > Lassie è un progetto privato e non è un dispositivo medico. L'app non fa diagnosi e non sostituisce una visita medica. In caso di emergenza chiama il 112.
 
@@ -15,6 +17,16 @@ Un'app Android per chi ha disturbi ma non ha ancora una diagnosi. Registra pasti
 | <img src="docs/screenshots/startseite.png" alt="Pagina iniziale con un sintomo in corso, pulsanti grandi e le voci del giorno" width="200"> | <img src="docs/screenshots/mahlzeit.png" alt="Modulo per un pasto con foto, prodotto, porzione e ingredienti" width="200"> | <img src="docs/screenshots/symptom.png" alt="Modulo per un sintomo con intensità da 1 a 10 e la scelta «In corso»" width="200"> | <img src="docs/screenshots/export.png" alt="Impostazioni con esportazione e importazione" width="200"> |
 
 Le schermate mostrano l'app in tedesco. Tutti i dati nelle immagini sono inventati e i piatti sono disegnati.
+
+## Perché l'app non analizza nulla
+
+Molte app di diario mostrano grafici e possibili cause. Lassie vi rinuncia di proposito:
+
+- **Al computer si può fare di più.** Un modello di IA potente, Python o R possono considerare insieme tutte le voci, le foto e le note, e rispondere anche a domande a cui nessuno aveva pensato al momento di registrare.
+- **I dati restano, gli strumenti migliorano.** Ciò che si registra oggi si potrà analizzare di nuovo tra un anno con un modello migliore. Ciò che non si registra è perso per sempre.
+- **L'app resta semplice.** Tutto ruota attorno a una registrazione rapida, completa e precisa: con l'ora reale, le foto e gli ingredienti, e con una chiara differenza tra «non registrato» e «nessun disturbo».
+
+Per questo l'[esportazione](#esportazione) contiene tutte le voci e le foto, con una descrizione di tutti i campi e una versione testuale per i modelli di IA. Dove vanno i dati lo decidi tu: chi li carica su un servizio di IA in rete affida ad altri dati sulla salute. E ciò che emerge da un'analisi è uno spunto per parlarne con il medico, non un referto.
 
 ## Funzioni
 

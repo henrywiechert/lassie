@@ -4,9 +4,11 @@
 
 [Deutsch](README.md) · [Italiano](README.it.md) · **English**
 
-An Android app for people who have symptoms but no diagnosis. It records meals, wellbeing, symptoms, bowel movements and other influences, so that patterns can be found later. The analysis happens outside the app, with Excel, Python, R or an AI model.
+An Android app for people who have symptoms but no diagnosis. It records meals, wellbeing, symptoms, bowel movements and other influences, so that patterns can be found later.
 
-**Guiding idea:** An entry takes 10 seconds at most. One detail is enough; the rest can be added later.
+**Collect on the phone, analyse on the computer.** Lassie does not look for patterns itself. The app is there to collect as much good data as possible, so that powerful tools have something to work with.
+
+**To make that work in daily life:** An entry takes 10 seconds at most. One detail is enough; the rest can be added later.
 
 > Lassie is a private project and not a medical device. The app makes no diagnoses and does not replace seeing a doctor. In an emergency, call 112 or your local emergency number.
 
@@ -15,6 +17,16 @@ An Android app for people who have symptoms but no diagnosis. It records meals, 
 | <img src="docs/screenshots/startseite.png" alt="Home screen with an ongoing symptom, large buttons and the day's entries" width="200"> | <img src="docs/screenshots/mahlzeit.png" alt="Form for a meal with photo, product, portion and ingredients" width="200"> | <img src="docs/screenshots/symptom.png" alt="Form for a symptom with severity from 1 to 10 and the “Ongoing” option" width="200"> | <img src="docs/screenshots/export.png" alt="Settings with export and import" width="200"> |
 
 The screenshots show the app in German. All data in them is made up, and the dishes are drawn.
+
+## Why the app does no analysis
+
+Many diary apps show charts and suspected triggers. Lassie leaves this out on purpose:
+
+- **A computer can do more.** A powerful AI model, Python or R can look at all entries, photos and notes together, and can answer questions nobody had in mind when making the entries.
+- **Data stays, tools improve.** What is recorded today can be analysed again in a year with a better model. What was never recorded is gone for good.
+- **The app stays simple.** Everything is about recording quickly, completely and accurately: with the real time, photos and ingredients, and with a clear difference between “not recorded” and “no symptoms”.
+
+That is why the [export](#export) contains all entries and photos, along with a description of all fields and a text version for AI models. Where the data goes is up to you: uploading it to an online AI service means handing over health data. And whatever an analysis turns up is something to discuss with a doctor, not a finding.
 
 ## Features
 
