@@ -72,6 +72,10 @@ export const it: Texts = {
   endShort: 'Adesso',
   endOther: 'Altro orario',
   endHelp: "Quando è finito? Le ore contano dall'inizio.",
+  severityNow: 'Quanto è intenso adesso?',
+  severityStart: "Intensità all'inizio",
+  course: 'Andamento',
+  courseHelp: 'Tocca un valore per rimuoverlo.',
   alreadyOngoing: 'Questo sintomo è già in corso, {since}.',
   duration: 'Durata',
   days: 'giorni',
@@ -155,5 +159,6 @@ export const it: Texts = {
     future: "L'ora è nel futuro.",
     outOfRange: 'Un valore è troppo grande.',
     endBeforeStart: "La fine è prima dell'inizio.",
+    readingOutside: "Un valore dell'andamento è prima dell'inizio o dopo la fine.",
   },
 };

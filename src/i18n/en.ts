@@ -72,6 +72,10 @@ export const en: Texts = {
   endShort: 'Now',
   endOther: 'Other time',
   endHelp: 'When was it over? Hours count from the start.',
+  severityNow: 'How strong is it now?',
+  severityStart: 'Severity at the start',
+  course: 'Over time',
+  courseHelp: 'Tap a value to remove it.',
   alreadyOngoing: 'This symptom is already ongoing, {since}.',
   duration: 'Duration',
   days: 'days',
@@ -155,5 +159,6 @@ export const en: Texts = {
     future: 'The time is in the future.',
     outOfRange: 'A value is too large.',
     endBeforeStart: 'The end is before the start.',
+    readingOutside: 'A value recorded over time is before the start or after the end.',
   },
 };

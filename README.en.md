@@ -32,7 +32,7 @@ That is why the [export](#export) contains all entries and photos, along with a 
 
 - **Recording:** food, wellbeing, symptoms, bowel movements (Bristol scale), medication, sleep, stress, cycle, sport, environment and notes, all with photos
 - **Getting faster:** reuse recent and frequent meals or medication with one tap, add your own symptoms
-- **Ongoing symptoms:** stay highlighted at the top until you end them with a tap
+- **Ongoing symptoms:** stay highlighted at the top until you end them; if the severity changes, two taps are enough, and the new value is saved with its time
 - **Scanning products:** read the barcode and take the name and ingredients from Open Food Facts; without a connection, the product is looked up later
 - **History:** browse through the days; add entries for earlier times, edit and delete them
 - **Reminders:** in the evening and a few hours after eating

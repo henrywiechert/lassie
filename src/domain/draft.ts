@@ -13,7 +13,7 @@ export function newEntry(id: string, type: EntryType, day: string, now: Date, ti
     id, type, occurredAt, recordedAt: nowIso, updatedAt: nowIso,
     timeZone, utcOffsetMinutes: offsetAt(Date.parse(occurredAt), timeZone), note: null,
     data: Object.fromEntries(fieldsOf(type).map((f) => [f.name, null])),
-    ingredients: [], products: [],
+    ingredients: [], products: [], readings: [],
   };
 }
 
@@ -22,7 +22,7 @@ export function withLocalTime(entry: Entry, wall: Date): Entry {
   return { ...entry, occurredAt, utcOffsetMinutes: offsetAt(Date.parse(occurredAt), entry.timeZone) };
 }
 
-export type Problem = 'empty' | 'symptomMissing' | 'future' | 'endBeforeStart' | 'outOfRange';
+export type Problem = 'empty' | 'symptomMissing' | 'future' | 'endBeforeStart' | 'readingOutside' | 'outOfRange';
 
 /** Was das Speichern verhindert, oder null. Eine einzige Angabe genügt. */
 export function problemOf(e: Entry, photoCount: number, now: Date): Problem | null {
@@ -36,5 +36,8 @@ export function problemOf(e: Entry, photoCount: number, now: Date): Problem | nu
   const end = e.data.ended_at;
   if (e.occurredAt > now.toISOString() || (typeof end === 'string' && end > now.toISOString())) return 'future';
   if (typeof end === 'string' && end < e.occurredAt) return 'endBeforeStart';
+  // Auf die Minute genau, weil gewählte Uhrzeiten keine Sekunden haben.
+  const minute = (at: string) => at.slice(0, 16);
+  if (e.readings.some((r) => minute(r.at) < minute(e.occurredAt) || (typeof end === 'string' && minute(r.at) > minute(end)))) return 'readingOutside';
   return null;
 }

@@ -22,6 +22,10 @@ function childTables(set: Dataset): Table[] {
       rows: set.entries.flatMap((e) => e.products.map((p) => [e.id, p.id, p.barcode, p.name, p.brand, p.ingredientsText, p.status, p.scannedAt])),
     },
     {
+      name: 'severity_readings', columns: ['entry_id', 'at', 'severity'],
+      rows: set.entries.flatMap((e) => e.readings.map((r) => [e.id, r.at, r.severity])),
+    },
+    {
       name: 'photos', columns: ['photo_id', 'entry_id', 'taken_at', 'file'],
       rows: set.photos.map((p) => [p.id, p.entryId, p.takenAt, paths.get(p.id)!]),
     },

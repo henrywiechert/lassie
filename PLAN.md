@@ -37,7 +37,7 @@ Alle Einträge haben: ID, Ereigniszeit, Eingabezeit, Zeitzone, Notiz, optional F
 |---|---|
 | Mahlzeit / Snack / Getränk | Text, Zutaten, Portion (klein / normal / groß), gescannte Produkte |
 | Befinden | Skala 0–10 (0 = sehr schlecht, 10 = sehr gut), Schalter „beschwerdefrei“ |
-| Symptom | Art, Stärke 1–10, Beginn, optional Ende oder „läuft noch“ |
+| Symptom | Art, Stärke 1–10 am Anfang, weitere Werte mit Uhrzeit im Verlauf, Beginn, optional Ende oder „läuft noch“ |
 | Stuhlgang | Bristol-Typ 1–7, Drang, Schmerz, Auffälligkeiten (z. B. Blut, Schleim) |
 | Medikament | Name, Dosis, Einheit |
 | Schlaf | Dauer, Qualität |
@@ -61,7 +61,7 @@ Alle Einträge haben: ID, Ereigniszeit, Eingabezeit, Zeitzone, Notiz, optional F
 2. **Erfassen:** Zeit steht auf „jetzt“ und ist änderbar. Speichern geht schon mit einer einzigen Angabe.
 3. **Wiederholen:** letzte und häufige Mahlzeiten mit einem Tipp übernehmen.
 4. **Verlauf:** frühere Tage ansehen, bearbeiten, nachtragen, löschen.
-5. **Laufende Symptome:** stehen an jedem Tag hervorgehoben über der Liste, eine Zeile pro Symptom mit Beginn und bisheriger Dauer; in der Zeitachse des Tages erst nach dem Ende. „Beenden“ bietet jetzt, 1, 2, 3 oder 5 Stunden ab Beginn, eine andere Zeit oder Dauer und Löschen. Läuft dasselbe Symptom schon, weist das Formular darauf hin.
+5. **Laufende Symptome:** stehen an jedem Tag hervorgehoben über der Liste, eine Zeile pro Symptom mit Beginn und bisheriger Dauer; in der Zeitachse des Tages erst nach dem Ende. Daneben steht die aktuelle Stärke; zweimal tippen hält einen neuen Wert mit der jetzigen Uhrzeit fest, die erste Angabe bleibt erhalten. „Beenden“ bietet jetzt, 1, 2, 3 oder 5 Stunden ab Beginn, eine andere Zeit oder Dauer und Löschen. Läuft dasselbe Symptom schon, weist das Formular darauf hin.
 6. **Einstellungen:** Erinnerungen, sichtbare Kategorien, eigene Symptome, Export und Import.
 
 ## Technik
@@ -114,11 +114,10 @@ Auswertung in der App, KI-Fotoerkennung, Kalorien, Diagnosehinweise, Cloud-Sync,
 
 Noch nicht entschieden, Reihenfolge nach Vorschlag. Jedes neue Feld braucht Migration, alle Exportformate, `SCHEMA.md` und Import.
 
-1. **Stärke im Verlauf:** bei einem laufenden Symptom zwischendurch die aktuelle Stärke antippen. Jeder Wert wird mit seiner Uhrzeit gespeichert, so entsteht eine Kurve statt einer einzigen Zahl.
-2. **„Tag vollständig“:** ein Tipp am Abend bestätigt, dass für den Tag nichts fehlt. Damit lässt sich „nichts gegessen“ von „nicht eingetragen“ unterscheiden. Ohne Bestätigung gilt der Tag als nicht bestätigt, nicht als unvollständig.
-3. **Körperstelle:** bei Symptomen angeben, wo es sitzt, z. B. Bauch links unten; am besten als kurze Auswahl.
-4. **Was wurde dagegen getan?** Bei einem Symptom Maßnahmen festhalten (Medikament, Wärme, Ruhe) und ob es geholfen hat.
-5. **Erinnerung an Medikamente:** zu festen Zeiten. Der Text auf dem Sperrbildschirm nennt weiterhin nichts Gesundheitliches.
-6. **Widget auf dem Startbildschirm:** Essen oder Symptom eintragen, ohne die App zu suchen.
-7. **Grober Ort pro Tag:** von Hand gewählt, z. B. die Stadt. Wetter und Luftdruck lassen sich dann am Computer ergänzen, ohne Netzabfrage und ohne Standortfreigabe in der App.
-8. **Schlaf, Schritte und Puls über Health Connect:** automatisch übernehmen, vor allem mit Uhr oder Armband nützlich. Braucht neue Berechtigungen, die auch in `scripts/pruefe-apk.ts` begründet werden müssen. Vorher klären: welche Daten auf dem Handy ankommen und ob sie dort bleiben.
+1. **„Tag vollständig“:** ein Tipp am Abend bestätigt, dass für den Tag nichts fehlt. Damit lässt sich „nichts gegessen“ von „nicht eingetragen“ unterscheiden. Ohne Bestätigung gilt der Tag als nicht bestätigt, nicht als unvollständig.
+2. **Körperstelle:** bei Symptomen angeben, wo es sitzt, z. B. Bauch links unten; am besten als kurze Auswahl.
+3. **Was wurde dagegen getan?** Bei einem Symptom Maßnahmen festhalten (Medikament, Wärme, Ruhe) und ob es geholfen hat.
+4. **Erinnerung an Medikamente:** zu festen Zeiten. Der Text auf dem Sperrbildschirm nennt weiterhin nichts Gesundheitliches.
+5. **Widget auf dem Startbildschirm:** Essen oder Symptom eintragen, ohne die App zu suchen.
+6. **Grober Ort pro Tag:** von Hand gewählt, z. B. die Stadt. Wetter und Luftdruck lassen sich dann am Computer ergänzen, ohne Netzabfrage und ohne Standortfreigabe in der App.
+7. **Schlaf, Schritte und Puls über Health Connect:** automatisch übernehmen, vor allem mit Uhr oder Armband nützlich. Braucht neue Berechtigungen, die auch in `scripts/pruefe-apk.ts` begründet werden müssen. Vorher klären: welche Daten auf dem Handy ankommen und ob sie dort bleiben.

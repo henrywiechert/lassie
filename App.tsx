@@ -11,7 +11,7 @@ import { addCustomSymptom, deleteEntry, loadCustomSymptoms, loadDay, loadOngoing
 import { loadSettings, saveSettings, type Settings } from './src/db/settings.ts';
 import { newEntry } from './src/domain/draft.ts';
 import type { Entry, Photo } from './src/domain/model.ts';
-import { withEnd } from './src/domain/ongoing.ts';
+import { withEnd, withReading } from './src/domain/ongoing.ts';
 import { dayOf, offsetAt } from './src/domain/time.ts';
 import { templatesOf } from './src/domain/templates.ts';
 import { useTexts } from './src/i18n/index.ts';
@@ -191,6 +191,7 @@ function Main({ db }: { db: Driver }) {
     attempt(work);
     redraw((n) => n + 1);
   };
+  const updateOngoing = (entry: Entry) => update(() => saveEntry(db, { ...entry, updatedAt: new Date().toISOString() }, ongoingPhotos(entry)));
   return (
     <DayScreen
       day={day} today={today} entries={entries} photos={photos} custom={custom} settings={prefs} t={t} onDay={setDay}
@@ -201,7 +202,8 @@ function Main({ db }: { db: Driver }) {
         <OngoingList
           entries={ongoing.entries} today={today} custom={custom} t={t}
           onOpen={(entry) => setForm({ entry, photos: ongoingPhotos(entry), isNew: false })}
-          onEnd={(entry, endedAt) => update(() => saveEntry(db, { ...withEnd(entry, endedAt), updatedAt: new Date().toISOString() }, ongoingPhotos(entry)))}
+          onSeverity={(entry, severity) => updateOngoing(withReading(entry, severity, new Date().toISOString()))}
+          onEnd={(entry, endedAt) => updateOngoing(withEnd(entry, endedAt))}
           onEndOther={(entry) => setForm({ entry: withEnd(entry, new Date().toISOString()), photos: ongoingPhotos(entry), isNew: false })}
           onDelete={(entry) => update(() => deleteEntry(db, entry.id))}
         />

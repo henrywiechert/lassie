@@ -39,7 +39,10 @@ test('Update von Version 1 behält alle Daten', () => {
     }
   }
   const before = load(full);
-  for (const e of before.entries) if (e.type === 'symptom') e.data.ongoing = null; // bisherige Symptome laufen nicht plötzlich
+  for (const e of before.entries) {
+    e.readings = [];
+    if (e.type === 'symptom') e.data.ongoing = null; // bisherige Symptome laufen nicht plötzlich
+  }
   migrate(db);
   assert.equal(db.all('PRAGMA user_version')[0]!.user_version, MIGRATIONS.length);
   assert.deepEqual(load(db), before);

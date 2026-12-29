@@ -11,6 +11,7 @@ import { Button, Chip, Chips, WallPicker, colors } from './parts.tsx';
 type Props = {
   field: Field; entry: Entry; t: Texts; custom: CustomSymptom[]; now: () => Date;
   onChange: (value: Value) => void; onEntry: (entry: Entry) => void; onAddSymptom: (name: string) => string;
+  label?: string; // statt der Beschriftung aus der Felddefinition
 };
 
 /** Eingabe zu einem Feld der Felddefinition. Nochmaliges Antippen leert die Auswahl wieder. */
@@ -19,7 +20,7 @@ export function FieldInput(props: Props) {
   if (field.name === 'ongoing') return null; // steht als Auswahl beim Ende
   const key = `${entry.type}.${field.name}`;
   const value = entry.data[field.name]!;
-  const label = t.labels.fields[key]!;
+  const label = props.label ?? t.labels.fields[key]!;
   const toggle = (v: Value) => onChange(value === v ? null : v);
   const named = (v: string | number) => t.labels.values[`${key}.${v}`];
 

@@ -8,7 +8,7 @@ import { toXlsx } from './xlsx.ts';
 import { zipReader, zipWriter, type Sink, type Source } from './zip.ts';
 
 /** Version des Formats von lassie.json. */
-export const FORMAT_VERSION = 2;
+export const FORMAT_VERSION = 3;
 
 /** Felder, die mit einer Formatversion dazukamen. In älteren Dateien fehlen sie und gelten als nicht erfasst. */
 const ADDED_FIELDS: { version: number; type: EntryType; field: string }[] = [
@@ -18,6 +18,7 @@ const ADDED_FIELDS: { version: number; type: EntryType; field: string }[] = [
 function upgrade(entries: Dataset['entries'], from: number): Dataset['entries'] {
   const added = ADDED_FIELDS.filter((a) => a.version > from);
   return entries.map((e) => ({
+    ...(from < 3 && { readings: [] }), // Verlauf der Stärke kam mit Version 3
     ...e, data: { ...Object.fromEntries(added.filter((a) => a.type === e.type).map((a) => [a.field, null])), ...e.data },
   }));
 }

@@ -14,7 +14,7 @@ Lassie ist eine Handy-App für Menschen mit Beschwerden, aber ohne Diagnose. Sie
 
 ## Stand
 
-Etappen 1 bis 5 sind umgesetzt: Datenmodell, Tagesansicht, Formulare für alle Eintragstypen, Bearbeiten, Nachtragen, Löschen, Fotos aus Kamera und Galerie, Export und Import unter „Einstellungen“, Zutaten, Vorlagen und Barcode mit Offline-Fall. Außerdem lokale Erinnerungen, ausblendbare Kategorien und laufende Symptome („läuft noch“). Die App ist seit 2026-12-28 auf dem moto g85 im Einsatz: Dort liegen echte Daten, Tests laufen nur im Emulator (`adb -s emulator-…`, nie `-d`). Als Nächstes Etappe 6 („Alltagstest“). Noch offen: eigene Symptome umbenennen und löschen.
+Etappen 1 bis 5 sind umgesetzt: Datenmodell, Tagesansicht, Formulare für alle Eintragstypen, Bearbeiten, Nachtragen, Löschen, Fotos aus Kamera und Galerie, Export und Import unter „Einstellungen“, Zutaten, Vorlagen und Barcode mit Offline-Fall. Außerdem lokale Erinnerungen, ausblendbare Kategorien und laufende Symptome („läuft noch“) mit Stärke im Verlauf. Die App ist seit 2026-12-28 auf dem moto g85 im Einsatz: Dort liegen echte Daten, Tests laufen nur im Emulator (`adb -s emulator-…`, nie `-d`). Als Nächstes Etappe 6 („Alltagstest“). Noch offen: eigene Symptome umbenennen und löschen.
 
 ## Befehle
 

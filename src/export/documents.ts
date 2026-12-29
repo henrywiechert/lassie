@@ -20,6 +20,14 @@ function line(e: Entry, set: Dataset, photos: string[]): string {
   const parts = fieldsOf(e.type)
     .filter((f) => e.data[f.name] !== null)
     .map((f) => `${f.label}: ${describe(f, e.data[f.name]!, set, e.utcOffsetMinutes)}`);
+  if (e.readings.length) {
+    const start = localTime(e.occurredAt, e.utcOffsetMinutes).toISOString().slice(0, 10);
+    const values = e.readings.map((r) => {
+      const wall = localTime(r.at, e.utcOffsetMinutes).toISOString().slice(0, 16).replace('T', ' ');
+      return `${wall.startsWith(start) ? wall.slice(11) : wall} Uhr ${r.severity}`;
+    });
+    parts.push(`Stärke im Verlauf: ${values.join(', ')} (Skala 1–10)`);
+  }
   if (e.ingredients.length) parts.push(`Zutaten: ${e.ingredients.map((i) => i.name).join(', ')}`);
   for (const p of e.products) parts.push(`Produkt: ${p.name ?? `Barcode ${p.barcode}`}`);
   if (e.note) parts.push(`Notiz: ${e.note}`);
@@ -80,6 +88,13 @@ export function schemaDoc(): string {
         ? fieldsOf(t).map((f) => `- \`${f.name}\` (${f.label}): ${range(f)}${f.help ? `. ${f.help}` : ''}`)
         : ['Keine eigenen Felder.']),
     ]),
+    '',
+    '## severity_readings',
+    '',
+    'Stärke eines Symptoms im Verlauf. Der erste Wert steht als `severity` beim Symptom und gilt für den Beginn, jeder weitere hier mit seiner Uhrzeit.',
+    '',
+    '- `at`: Zeitpunkt (UTC, ISO 8601)',
+    '- `severity`: Zahl 1–10, gleiche Skala wie beim Symptom',
     '',
     '## ingredients, products, photos, custom_symptoms',
     '',
