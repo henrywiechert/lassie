@@ -107,3 +107,6 @@ Auswertung in der App, KI-Fotoerkennung, Kalorien, Diagnosehinweise, Cloud-Sync,
 ## Offene Punkte
 
 - Vorschlag: Hinweis beim ersten Start, vor einer ärztlichen Abklärung nicht auf eigene Faust Lebensmittel wegzulassen (glutenfreie Ernährung kann z. B. einen Zöliakie-Test verfälschen)
+- Vorschlag: laufende Ereignisse. Ein Symptom mit Beginn, aber ohne Ende (z. B. Bauchschmerzen) gilt als laufend und steht in einer eigenen Liste, bis man es beendet. So wird das Beenden nicht vergessen.
+  - Wird ein laufendes Symptom nicht beendet, bekommt es nach einer längeren Frist (etwa 2 Tage) eine angenommene Dauer (etwa 2 Stunden) und verschwindet aus der Liste.
+  - Zu klären: „läuft noch“ und „Ende nicht erfasst“ müssen unterscheidbar bleiben, ebenso ein angenommenes Ende von einem eingegebenen. Beides bräuchte eigene Angaben, die auch in Export und Import gehören.
