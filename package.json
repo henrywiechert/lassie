@@ -23,6 +23,8 @@
   "devDependencies": {
     "@types/node": "^26.6.12",
     "@types/react": "~19.3.0",
+    "eslint": "^9.39.5",
+    "eslint-config-expo": "~58.0.4",
     "typescript": "~6.0.3"
   },
   "scripts": {
@@ -33,7 +35,8 @@
     "test": "node --test \"test/*.test.ts\"",
     "typecheck": "tsc --noEmit",
     "beispiel-export": "node scripts/beispiel-export.ts",
-    "apk": "node scripts/build-apk.ts"
+    "apk": "node scripts/build-apk.ts",
+    "lint": "eslint . --max-warnings 0"
   },
   "private": true,
   "type": "module"

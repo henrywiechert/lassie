@@ -1,0 +1,69 @@
+name: Prüfung
+
+on:
+  push:
+    branches: [master]
+  pull_request:
+
+permissions:
+  contents: read
+
+# Ein neuer Push auf denselben Pull Request bricht die alte Prüfung ab.
+concurrency:
+  group: pruefung-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+env:
+  EXPO_NO_TELEMETRY: 1
+
+jobs:
+  code:
+    name: Tests, Typen, Linter
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 26
+          cache: npm
+      - run: npm ci
+      # Jede Prüfung läuft auch dann, wenn eine andere fehlschlägt.
+      - name: Typprüfung
+        run: npm run typecheck
+      - name: Linter
+        if: ${{ !cancelled() }}
+        run: npm run lint
+      - name: Tests
+        if: ${{ !cancelled() }}
+        run: npm test
+      - name: Beispiel-Export mit erfundenen Daten
+        run: npm run beispiel-export
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: beispiel-export
+          path: dist/lassie-export-*.zip
+          if-no-files-found: error
+          retention-days: 14
+
+  bundle:
+    name: Android-Bundle
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 26
+          cache: npm
+      - run: npm ci
+      # Nur ein Hinweis: Neue Expo-Versionen sollen keinen fremden Pull Request blockieren.
+      - name: Passen die Pakete zur Expo-Version?
+        continue-on-error: true
+        run: npx expo install --check
+      - name: JavaScript-Bundle bauen
+        run: npx expo export --platform android --output-dir bundle
