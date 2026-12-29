@@ -4,7 +4,7 @@ Stand: 2026-12-29 · Status: Entwurf nach dem ersten Interview
 
 ## Ziel
 
-Handy-App für Menschen mit Beschwerden, aber ohne Diagnose. Sie zeichnet Mahlzeiten, Befinden, Stuhlgang und weitere Einflüsse möglichst lückenlos auf. Ausgewertet wird außerhalb der App.
+Handy-App für Menschen mit Beschwerden, aber ohne Diagnose. Sie zeichnet Mahlzeiten, Befinden, Stuhlgang und weitere Einflüsse möglichst lückenlos auf. Ausgewertet wird außerhalb der App, am Computer mit leistungsfähigen Werkzeugen. Auswertungen, Korrelationen und KI-Funktionen in der App sind auch später nicht geplant; neue Funktionen sollen mehr, genauere oder schneller erfasste Daten bringen.
 
 **Leitidee:** Ein Eintrag dauert höchstens 10 Sekunden. Details lassen sich später ergänzen.
 

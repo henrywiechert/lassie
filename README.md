@@ -4,9 +4,11 @@
 
 **Deutsch** · [Italiano](README.it.md) · [English](README.en.md)
 
-Eine Android-App für Menschen mit Beschwerden, aber ohne Diagnose. Sie hält Mahlzeiten, Befinden, Symptome, Stuhlgang und weitere Einflüsse fest, damit sich später Zusammenhänge finden lassen. Die Auswertung passiert außerhalb der App, mit Excel, Python, R oder einem KI-Modell.
+Eine Android-App für Menschen mit Beschwerden, aber ohne Diagnose. Sie hält Mahlzeiten, Befinden, Symptome, Stuhlgang und weitere Einflüsse fest, damit sich später Zusammenhänge finden lassen.
 
-**Leitidee:** Ein Eintrag dauert höchstens 10 Sekunden. Eine einzige Angabe genügt, Details lassen sich später ergänzen.
+**Sammeln auf dem Handy, auswerten am Computer.** Lassie sucht selbst keine Zusammenhänge. Die App soll möglichst viele und möglichst gute Daten sammeln, damit leistungsfähige Werkzeuge etwas damit anfangen können.
+
+**Damit das im Alltag klappt:** Ein Eintrag dauert höchstens 10 Sekunden. Eine einzige Angabe genügt, Details lassen sich später ergänzen.
 
 > Lassie ist ein privates Projekt und kein Medizinprodukt. Die App stellt keine Diagnosen und ersetzt keinen Arztbesuch. Im Notfall die 112 wählen.
 
@@ -15,6 +17,16 @@ Eine Android-App für Menschen mit Beschwerden, aber ohne Diagnose. Sie hält Ma
 | <img src="docs/screenshots/startseite.png" alt="Startseite mit einem laufenden Symptom, großen Knöpfen und den Einträgen des Tages" width="200"> | <img src="docs/screenshots/mahlzeit.png" alt="Formular für eine Mahlzeit mit Foto, Produkt, Portion und Zutaten" width="200"> | <img src="docs/screenshots/symptom.png" alt="Formular für ein Symptom mit Stärke von 1 bis 10 und der Auswahl „Läuft noch“" width="200"> | <img src="docs/screenshots/export.png" alt="Einstellungen mit Export und Import" width="200"> |
 
 Alle Daten auf den Bildern sind erfunden, die Gerichte sind gezeichnet.
+
+## Warum die App nichts auswertet
+
+Viele Tagebuch-Apps zeigen Diagramme und vermutete Auslöser. Lassie lässt das absichtlich weg:
+
+- **Am Computer geht mehr.** Ein starkes KI-Modell, Python oder R kann alle Einträge, Fotos und Notizen zusammen betrachten und beantwortet auch Fragen, an die beim Eintragen niemand gedacht hat.
+- **Daten bleiben, Werkzeuge werden besser.** Was heute erfasst ist, lässt sich in einem Jahr mit einem besseren Modell noch einmal auswerten. Was nicht erfasst wurde, fehlt für immer.
+- **Die App bleibt einfach.** Alles dreht sich darum, schnell, vollständig und genau einzutragen: mit echter Uhrzeit, Fotos und Zutaten, und mit einem klaren Unterschied zwischen „nicht erfasst“ und „keine Beschwerden“.
+
+Der [Export](#export) enthält deshalb alle Einträge und Fotos, samt einer Beschreibung aller Felder und einer Textfassung für KI-Modelle. Wohin die Daten gehen, entscheidest du: Wer sie bei einem KI-Dienst im Internet hochlädt, gibt Gesundheitsdaten aus der Hand. Und was eine Auswertung findet, ist ein Hinweis für das Gespräch in der Arztpraxis, kein Befund.
 
 ## Funktionen
 
