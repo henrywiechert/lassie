@@ -109,3 +109,16 @@ Auswertung in der App, KI-Fotoerkennung, Kalorien, Diagnosehinweise, Cloud-Sync,
 ## Offene Punkte
 
 - Vorschlag: Hinweis beim ersten Start, vor einer ärztlichen Abklärung nicht auf eigene Faust Lebensmittel wegzulassen (glutenfreie Ernährung kann z. B. einen Zöliakie-Test verfälschen)
+
+### Ideen für mehr und bessere Daten
+
+Noch nicht entschieden, Reihenfolge nach Vorschlag. Jedes neue Feld braucht Migration, alle Exportformate, `SCHEMA.md` und Import.
+
+1. **Stärke im Verlauf:** bei einem laufenden Symptom zwischendurch die aktuelle Stärke antippen. Jeder Wert wird mit seiner Uhrzeit gespeichert, so entsteht eine Kurve statt einer einzigen Zahl.
+2. **„Tag vollständig“:** ein Tipp am Abend bestätigt, dass für den Tag nichts fehlt. Damit lässt sich „nichts gegessen“ von „nicht eingetragen“ unterscheiden. Ohne Bestätigung gilt der Tag als nicht bestätigt, nicht als unvollständig.
+3. **Körperstelle:** bei Symptomen angeben, wo es sitzt, z. B. Bauch links unten; am besten als kurze Auswahl.
+4. **Was wurde dagegen getan?** Bei einem Symptom Maßnahmen festhalten (Medikament, Wärme, Ruhe) und ob es geholfen hat.
+5. **Erinnerung an Medikamente:** zu festen Zeiten. Der Text auf dem Sperrbildschirm nennt weiterhin nichts Gesundheitliches.
+6. **Widget auf dem Startbildschirm:** Essen oder Symptom eintragen, ohne die App zu suchen.
+7. **Grober Ort pro Tag:** von Hand gewählt, z. B. die Stadt. Wetter und Luftdruck lassen sich dann am Computer ergänzen, ohne Netzabfrage und ohne Standortfreigabe in der App.
+8. **Schlaf, Schritte und Puls über Health Connect:** automatisch übernehmen, vor allem mit Uhr oder Armband nützlich. Braucht neue Berechtigungen, die auch in `scripts/pruefe-apk.ts` begründet werden müssen. Vorher klären: welche Daten auf dem Handy ankommen und ob sie dort bleiben.
