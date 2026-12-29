@@ -2,7 +2,7 @@ import { randomUUID } from 'expo-crypto';
 import { clearLastNotificationResponse, useLastNotificationResponse } from 'expo-notifications';
 import { getCalendars } from 'expo-localization';
 import { StatusBar } from 'expo-status-bar';
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { Alert, AppState, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 import type { Driver } from './src/db/driver.ts';
@@ -72,7 +72,9 @@ function Main({ db }: { db: Driver }) {
 
   // Offline gescannte Produkte nachschlagen: beim Start, bei Rückkehr in die App, nach jedem Formular und jede Minute.
   const idleNow = useRef(idle);
-  idleNow.current = idle;
+  useLayoutEffect(() => {
+    idleNow.current = idle;
+  }, [idle]);
   const [, redraw] = useState(0);
   const language = t.locale.slice(0, 2);
   useEffect(() => {
