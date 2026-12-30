@@ -1,6 +1,6 @@
 # Lassie – Projektplan
 
-Stand: 2026-12-29 · Status: Entwurf nach dem ersten Interview
+Stand: 2026-12-30 · Status: Entwurf nach dem ersten Interview
 
 ## Ziel
 
@@ -26,6 +26,7 @@ Handy-App für Menschen mit Beschwerden, aber ohne Diagnose. Sie zeichnet Mahlze
 | Erinnerungen | abends und nach Mahlzeiten, einzeln schaltbar; nach Mahlzeiten nicht zwischen 22 und 7 Uhr |
 | Backup | Export-ZIP ist wieder einlesbar |
 | Exportsprache | Spaltennamen und Schlüssel englisch, Zeitachse und `SCHEMA.md` deutsch, unabhängig von der App-Sprache |
+| Aussehen | rund und freundlich in den Farben des Symbols, Schrift Nunito; schmaler dunkler Kopf, in den die Karte laufender Symptome hineinragt; der Hund nur klein neben dem Datum, kein Platz für Schmuck |
 | App-Sperre | keine |
 | Notruf | fester Hinweis auf die 112 im Formular bei Atemnot und Schwellung |
 
@@ -58,7 +59,7 @@ Alle Einträge haben: ID, Ereigniszeit, Eingabezeit, Zeitzone, Notiz, optional F
 
 ## Bedienung
 
-1. **Start / Heute:** große Schaltflächen für Essen, Befinden, Symptom, Stuhlgang und Mehr (in den Einstellungen pro Kategorie wählbar: Groß, Mehr oder Aus); darunter die Zeitachse des Tages.
+1. **Start / Heute:** große Schaltflächen mit Symbol, vier nebeneinander, für Essen, Befinden, Symptom, Stuhlgang und Mehr (in den Einstellungen pro Kategorie wählbar: Groß, Mehr oder Aus); darunter die Zeitachse des Tages. Dort zeigt das Symbol den Typ, die Überschrift nennt, was es war (z. B. „Linsensuppe“).
 2. **Erfassen:** Zeit steht auf „jetzt“ und ist änderbar. Speichern geht schon mit einer einzigen Angabe.
 3. **Wiederholen:** letzte und häufige Mahlzeiten mit einem Tipp übernehmen.
 4. **Verlauf:** frühere Tage ansehen, bearbeiten, nachtragen, löschen. Unter den Einträgen eines Tages steht „Tag vollständig“; ein Tipp bestätigt, ein weiterer hebt es auf.

@@ -1,10 +1,12 @@
-import { ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
+import { ScrollView, StyleSheet, View } from 'react-native';
 import type { Entry, Product } from '../domain/model.ts';
 import { withIngredients, withProduct, withoutProduct } from '../domain/products.ts';
 import type { Template } from '../domain/templates.ts';
 import type { Texts } from '../i18n/index.ts';
 import { styles as field } from './FieldInput.tsx';
-import { Button, Chip, Chips, colors } from './parts.tsx';
+import { colors } from './colors.ts';
+import { Button, Chip, Chips } from './parts.tsx';
+import { Text, TextInput } from './text.tsx';
 
 type Change = (change: (entry: Entry) => Entry) => void;
 
@@ -82,7 +84,7 @@ function ProductCard({ product: p, entry, t, onChange }: { product: Product; ent
           <Text style={styles.name}>{p.name ?? `Barcode ${p.barcode}`}</Text>
           {p.brand ? <Text style={field.help}>{p.brand}</Text> : null}
         </View>
-        <Button kind="danger" label={t.remove} onPress={() => onChange((e) => withoutProduct(e, p.id))} />
+        <Button danger label={t.remove} onPress={() => onChange((e) => withoutProduct(e, p.id))} />
       </View>
       {p.status === 'pending' ? <Text style={field.help}>{t.productPending}</Text> : null}
       {fromDatabase ? <Text style={field.help}>{p.ingredientsText}</Text> : null}
@@ -105,8 +107,8 @@ function ProductCard({ product: p, entry, t, onChange }: { product: Product; ent
 
 const styles = StyleSheet.create({
   templates: { gap: 8 },
-  card: { gap: 8, padding: 14, borderRadius: 12, borderWidth: 1, borderColor: colors.line, backgroundColor: colors.card },
+  card: { gap: 8, padding: 14, borderRadius: 24, borderWidth: 1.5, borderColor: colors.line, backgroundColor: colors.card },
   head: { flexDirection: 'row', alignItems: 'flex-start', justifyContent: 'space-between' },
   names: { flex: 1, gap: 2 },
-  name: { fontSize: 17, fontWeight: '600', color: colors.text },
+  name: { fontSize: 17, fontWeight: '800', color: colors.text },
 });

@@ -1,5 +1,5 @@
 import { useEffect, useState, type ReactNode } from 'react';
-import { ActivityIndicator, Alert, AppState, BackHandler, ScrollView, StyleSheet, Switch, Text, View } from 'react-native';
+import { ActivityIndicator, Alert, AppState, BackHandler, ScrollView, StyleSheet, Switch, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import type { Driver } from '../db/driver.ts';
 import { placeOf, withPlace, type Place, type Settings } from '../db/settings.ts';
@@ -9,7 +9,9 @@ import { ZipError } from '../export/zip.ts';
 import type { Texts } from '../i18n/index.ts';
 import { importArchive, saveExport, shareExport, type ExportResult } from '../media/transfer.ts';
 import { allowReminders, remindersAllowed } from '../reminders/notifications.ts';
-import { Button, Chip, Chips, IconButton, colors, pickWall } from './parts.tsx';
+import { colors } from './colors.ts';
+import { Button, Chip, Chips, Header, IconButton, pickWall } from './parts.tsx';
+import { Text } from './text.tsx';
 
 /** Kurz warten, damit die Fortschrittsanzeige sichtbar wird, bevor die Arbeit beginnt. */
 const settle = () => new Promise<void>((resolve) => setTimeout(resolve, 60));
@@ -68,12 +70,12 @@ export function SettingsScreen({ db, t, settings, onChange, onClose }: Props) {
     result?.missingPhotos ? t.missingPhotos.replace('{count}', String(result.missingPhotos)) : result && done;
 
   return (
-    <View style={[styles.screen, { paddingTop: insets.top }]}>
-      <View style={styles.header}>
-        <IconButton icon="‹" spoken={t.back} disabled={busy} onPress={onClose} />
+    <View style={styles.screen}>
+      <Header>
+        <IconButton icon="left" spoken={t.back} disabled={busy} onPress={onClose} />
         <Text style={styles.title} accessibilityRole="header">{t.settings}</Text>
-        {busy ? <ActivityIndicator color={colors.accent} style={styles.busy} /> : null}
-      </View>
+        {busy ? <ActivityIndicator color={colors.onAccent} style={styles.busy} /> : null}
+      </Header>
       <ScrollView contentContainerStyle={[styles.content, { paddingBottom: insets.bottom + 24 }]}>
         <Section title={t.language} help={t.languageHelp}>
           <Chips>
@@ -87,7 +89,7 @@ export function SettingsScreen({ db, t, settings, onChange, onClose }: Props) {
           {evening.on ? (
             <Chips>
               <Button
-                outlined label={evening.time}
+                kind="soft" label={evening.time}
                 onPress={() => pickWall(t, 'time', new Date(`2000-01-01T${evening.time}:00.000Z`), (w) => onChange({ evening: { on: true, time: w.toISOString().slice(11, 16) } }))}
               />
             </Chips>
@@ -118,11 +120,11 @@ export function SettingsScreen({ db, t, settings, onChange, onClose }: Props) {
         <Section title={t.export} help={t.exportHelp}>
           <Text style={styles.warning}>{t.exportWarning}</Text>
           <Button kind="primary" label={t.exportSave} disabled={busy} onPress={() => run(async () => exported(await saveExport(db), t.exportSaved), t.exportError)} />
-          <Button outlined label={t.exportShare} disabled={busy} onPress={() => run(async () => exported(await shareExport(db), null), t.exportError)} />
+          <Button kind="soft" label={t.exportShare} disabled={busy} onPress={() => run(async () => exported(await shareExport(db), null), t.exportError)} />
         </Section>
         <Section title={t.import} help={t.importHelp}>
           <Button
-            outlined label={t.importPick} disabled={busy}
+            kind="soft" label={t.importPick} disabled={busy}
             onPress={() => run(async () => {
               const r = await importArchive(db);
               return r && t.importDone.replace('{added}', String(r.added)).replace('{updated}', String(r.updated)).replace('{unchanged}', String(r.unchanged));
@@ -151,16 +153,15 @@ const Section = ({ title, help, children }: { title: string; help: string; child
 
 const styles = StyleSheet.create({
   screen: { flex: 1, backgroundColor: colors.background },
-  header: { flexDirection: 'row', alignItems: 'center', paddingHorizontal: 4 },
-  title: { flex: 1, fontSize: 24, fontWeight: '700', color: colors.text },
+  title: { flex: 1, fontSize: 24, fontWeight: '800', color: colors.onAccent },
   busy: { paddingHorizontal: 16 },
   content: { padding: 16, gap: 32 },
   section: { gap: 12 },
-  sectionTitle: { fontSize: 19, fontWeight: '700', color: colors.text },
+  sectionTitle: { fontSize: 19, fontWeight: '800', color: colors.text },
   placeRow: { flexDirection: 'row', alignItems: 'center', gap: 6 },
   placeLabel: { flex: 1, fontSize: 17, color: colors.text },
   switchRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', minHeight: 48 },
   switchLabel: { fontSize: 17, color: colors.text },
   help: { fontSize: 16, lineHeight: 23, color: colors.muted },
-  warning: { fontSize: 16, lineHeight: 23, fontWeight: '600', color: colors.text },
+  warning: { fontSize: 16, lineHeight: 23, fontWeight: '800', color: colors.text },
 });
