@@ -48,6 +48,7 @@ export function DayScreen({ day, today, entries, photos, custom, settings, t, on
       </Header>
       {ongoing ? <View style={styles.ongoing}>{ongoing}</View> : null}
       <FlatList
+        key={day}
         data={listed} keyExtractor={(e) => e.id} contentContainerStyle={styles.list}
         ListHeaderComponentStyle={styles.top}
         ListHeaderComponent={(
