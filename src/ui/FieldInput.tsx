@@ -1,12 +1,14 @@
 import { useState } from 'react';
-import { StyleSheet, Text, TextInput, View } from 'react-native';
+import { StyleSheet, View } from 'react-native';
 import type { CustomSymptom, Entry, Value } from '../domain/model.ts';
 import { endAfter, isOngoing, quickEnds, withEnd, withOngoing } from '../domain/ongoing.ts';
 import { SYMPTOM_GROUPS, type Field } from '../domain/schema.ts';
 import { symptomName } from '../domain/summary.ts';
 import { localTime } from '../domain/time.ts';
 import type { Texts } from '../i18n/index.ts';
-import { Button, Chip, Chips, WallPicker, colors } from './parts.tsx';
+import { colors } from './colors.ts';
+import { Button, Chip, Chips, Scale, WallPicker } from './parts.tsx';
+import { Text, TextInput } from './text.tsx';
 
 type Props = {
   field: Field; entry: Entry; t: Texts; custom: CustomSymptom[]; now: () => Date;
@@ -67,10 +69,11 @@ export function FieldInput(props: Props) {
         const { min, max } = field;
         if (field.kind === 'int' && field.duration) return <DurationInput label={label} value={value as number | null} t={t} onChange={onChange} />;
         if (field.kind === 'number' || max === undefined || max > 10) return <NumberInput label={label} decimal={t.decimal} value={value as number | null} onChange={onChange} />;
+        if (named(min) === undefined) return <Scale min={min} max={max} value={value as number | null} spoken={label} onPick={toggle} />;
         return (
           <Chips>
             {Array.from({ length: max - min + 1 }, (_, i) => min + i).map((n) => (
-              <Chip key={n} label={named(n) ? `${n}  ${named(n)}` : String(n)} wide={key === 'stool.bristol'} selected={value === n} onPress={() => toggle(n)} />
+              <Chip key={n} label={`${n}  ${named(n)}`} wide={key === 'stool.bristol'} selected={value === n} onPress={() => toggle(n)} />
             ))}
           </Chips>
         );
@@ -200,16 +203,16 @@ function DurationInput({ label, value, t, onChange }: { label: string; value: nu
 
 export const styles = StyleSheet.create({
   field: { gap: 8 },
-  label: { fontSize: 17, fontWeight: '700', color: colors.text },
+  label: { fontSize: 17, fontWeight: '800', color: colors.text },
   help: { fontSize: 15, color: colors.muted },
   text: {
-    minHeight: 48, borderWidth: 1, borderColor: colors.line, borderRadius: 12, backgroundColor: colors.card,
-    paddingHorizontal: 14, paddingVertical: 10, fontSize: 17, color: colors.text,
+    minHeight: 48, borderRadius: 24, backgroundColor: colors.fill,
+    paddingHorizontal: 18, paddingVertical: 10, fontSize: 17, color: colors.text,
   },
   short: { width: 76, textAlign: 'center' },
   row: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', gap: 8 },
   grow: { flexGrow: 1, flexBasis: 180 },
-  emergency: { fontSize: 16, lineHeight: 23, fontWeight: '600', color: colors.danger },
+  emergency: { fontSize: 16, lineHeight: 23, fontWeight: '800', color: colors.danger },
   groups: { gap: 16 },
   group: { gap: 8 },
 });

@@ -44,7 +44,9 @@ Tests, Typprüfung, Linter und ein Android-Bundle laufen auch auf GitHub, bei je
 - `src/db/settings.ts`: Einstellungen des Handys, nicht Teil des Exports
 - `plugins/ohne-telemetrie.cjs`: schaltet die Nutzungsstatistik von ML Kit (Barcode-Erkennung) ab und entfernt Firebase Push. Nicht entfernen; nach Updates von `expo-camera` prüfen, ob logcat beim Scannen weiter „empty list of transport backends“ meldet
 - `src/i18n/`: Texte; `it.ts` und `en.ts` müssen alle Schlüssel aus `de.ts` haben (Test); deutsche Feldnamen kommen aus der Felddefinition
-- Farben: Palette des Symbols in `src/ui/parts.tsx` (`colors`), Android-Dialoge in `plugins/farben.cjs`; nur heller Modus
+- Farben: Palette des Symbols in `src/ui/colors.ts`, Android-Dialoge in `plugins/farben.cjs`; nur heller Modus
+- Schrift: `Text` und `TextInput` immer aus `src/ui/text.tsx`, nicht aus `react-native`. Nunito ist nur in den Stärken 600 und 800 eingebaut (`app.json`)
+- Symbole: `src/ui/icons.tsx`; jeder Eintragstyp braucht eines
 - `assets/symbol.svg`: Vorlage des App-Symbols; die PNG-Dateien daneben sind daraus erzeugt
 - Relative Importe mit Endung `.ts`, damit `node --test` sie ohne Build findet
 

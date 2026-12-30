@@ -3,7 +3,7 @@ import { test } from 'node:test';
 import { addCustomSymptom, deleteEntry, load, loadCustomSymptoms, loadDay, merge, saveEntry } from '../src/db/repository.ts';
 import { newEntry, problemOf, withLocalTime } from '../src/domain/draft.ts';
 import { SYMPTOMS, SYMPTOM_GROUPS } from '../src/domain/schema.ts';
-import { summaryOf } from '../src/domain/summary.ts';
+import { headlineOf, summaryOf } from '../src/domain/summary.ts';
 import { clockOf, dayOf, exifInstant, instantOf, offsetAt } from '../src/domain/time.ts';
 import { sample } from '../src/fixtures/sample.ts';
 import { de } from '../src/i18n/de.ts';
@@ -102,6 +102,17 @@ test('Kurzfassung in allen Sprachen', () => {
   assert.equal(summaryOf(byId('beispiel-3'), en, []), 'Bloating · Severity 4/10 · End 12:00 (1 h 30 min)');
   assert.equal(summaryOf(byId('beispiel-6'), en, []), 'Beispielpräparat 0.5 mg');
   assert.equal(summaryOf(byId('beispiel-2'), de, []), '0/10 · Beschwerdefrei: nein');
+});
+
+test('Überschrift in der Tagesansicht', () => {
+  const byId = (id: string) => sample.entries.find((e) => e.id === id)!;
+  assert.deepEqual(headlineOf(byId('beispiel-3'), de, []), { title: 'Blähbauch', detail: 'Stärke 4/10 · Ende 12:00 (1 h 30 min)' });
+  assert.deepEqual(headlineOf(byId('beispiel-6'), de, []), { title: 'Beispielpräparat 0,5 mg', detail: '' });
+  assert.deepEqual(headlineOf(byId('beispiel-2'), de, []), { title: 'Befinden', detail: '0/10 · Beschwerdefrei: nein' });
+  // Ohne Namen steht der Typ da, die übrigen Angaben gehen nicht verloren.
+  const dose = draft('medication');
+  dose.data.dose = 5;
+  assert.deepEqual(headlineOf(dose, de, []), { title: 'Medikament', detail: '5' });
 });
 
 test('Aufnahmezeit aus den Fotodaten', () => {

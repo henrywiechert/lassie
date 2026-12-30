@@ -1,11 +1,13 @@
 import { CameraView, useCameraPermissions } from 'expo-camera';
 import { useEffect, useRef, useState } from 'react';
-import { KeyboardAvoidingView, Modal, StyleSheet, Text, TextInput, View } from 'react-native';
+import { KeyboardAvoidingView, Modal, StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { isBarcode } from '../domain/products.ts';
 import type { Texts } from '../i18n/index.ts';
 import { styles as field } from './FieldInput.tsx';
-import { Button, colors } from './parts.tsx';
+import { colors } from './colors.ts';
+import { Button } from './parts.tsx';
+import { Text, TextInput } from './text.tsx';
 
 type Props = { t: Texts; onCode: (barcode: string) => void; onClose: () => void };
 

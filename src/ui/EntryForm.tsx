@@ -1,6 +1,6 @@
 import { randomUUID } from 'expo-crypto';
 import { Fragment, useEffect, useState } from 'react';
-import { Alert, BackHandler, KeyboardAvoidingView, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
+import { Alert, BackHandler, KeyboardAvoidingView, ScrollView, StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { problemOf, withLocalTime } from '../domain/draft.ts';
 import type { CustomSymptom, Entry, Photo } from '../domain/model.ts';
@@ -14,9 +14,12 @@ import { lookUp } from '../net/openFoodFacts.ts';
 import { pickPhotos, type PhotoSource } from '../media/photos.ts';
 import { FieldInput, styles as field } from './FieldInput.tsx';
 import { IngredientInput, ProductInput, TemplateInput } from './MealInput.tsx';
+import { colors } from './colors.ts';
+import { TypeBadge } from './icons.tsx';
 import { PhotoInput } from './PhotoInput.tsx';
-import { Button, Chip, Chips, IconButton, WallPicker, colors, formatDay, shortDay, sinceText } from './parts.tsx';
+import { Button, Chip, Chips, Header, IconButton, WallPicker, formatDay, shortDay, sinceText } from './parts.tsx';
 import { Scanner } from './Scanner.tsx';
+import { Text, TextInput } from './text.tsx';
 
 type Props = {
   initial: Entry; initialPhotos: Photo[]; isNew: boolean; t: Texts; custom: CustomSymptom[];
@@ -108,12 +111,13 @@ export function EntryForm({ initial, initialPhotos, isNew, t, custom, onSave, on
   );
 
   return (
-    <KeyboardAvoidingView behavior="padding" style={[styles.screen, { paddingTop: insets.top }]}>
-      <View style={styles.header}>
-        <IconButton icon="‹" spoken={t.back} disabled={busy} onPress={close} />
+    <KeyboardAvoidingView behavior="padding" style={styles.screen}>
+      <Header>
+        <IconButton icon="left" spoken={t.back} disabled={busy} onPress={close} />
+        <TypeBadge type={entry.type} />
         <Text style={styles.title} accessibilityRole="header">{t.labels.types[entry.type]}</Text>
-        {isNew ? null : <Button label={t.delete} kind="danger" onPress={() => ask(t.deleteQuestion, t.delete, onDelete)} />}
-      </View>
+        {isNew ? null : <Button kind="soft" label={t.delete} danger onPress={() => ask(t.deleteQuestion, t.delete, onDelete)} />}
+      </Header>
       <ScrollView contentContainerStyle={styles.content} keyboardShouldPersistTaps="handled">
         <View style={field.field}>
           <Text style={field.label}>{entry.type === 'symptom' ? t.start : entry.type === 'sleep' ? t.wokeUp : t.time}</Text>
@@ -123,7 +127,7 @@ export function EntryForm({ initial, initialPhotos, isNew, t, custom, onSave, on
           />
           {suggestedWall && differs ? (
             <Button
-              outlined label={`${t.useTakenAt}: ${formatDay(suggestedWall, t.locale)}, ${suggestedWall.toISOString().slice(11, 16)}`}
+              kind="soft" label={`${t.useTakenAt}: ${formatDay(suggestedWall, t.locale)}, ${suggestedWall.toISOString().slice(11, 16)}`}
               onPress={() => setEntry((e) => withLocalTime(e, suggestedWall))}
             />
           ) : null}
@@ -180,10 +184,9 @@ export function EntryForm({ initial, initialPhotos, isNew, t, custom, onSave, on
 
 const styles = StyleSheet.create({
   screen: { flex: 1, backgroundColor: colors.background },
-  header: { flexDirection: 'row', alignItems: 'center', paddingHorizontal: 4 },
-  title: { flex: 1, fontSize: 24, fontWeight: '700', color: colors.text },
-  content: { padding: 16, paddingBottom: 32, gap: 24 },
-  footer: { paddingHorizontal: 16, paddingTop: 12, gap: 8, borderTopWidth: 1, borderColor: colors.line, backgroundColor: colors.card },
-  same: { fontSize: 16, lineHeight: 23, fontWeight: '600', color: colors.accent, marginTop: -14 },
+  title: { flex: 1, marginLeft: 8, fontSize: 24, fontWeight: '800', color: colors.onAccent },
+  content: { padding: 16, paddingTop: 20, paddingBottom: 32, gap: 24 },
+  footer: { paddingHorizontal: 16, paddingTop: 10, gap: 8 },
+  same: { fontSize: 16, lineHeight: 23, fontWeight: '800', color: colors.accent, marginTop: -14 },
   problem: { fontSize: 15, color: colors.muted, textAlign: 'center' },
 });

@@ -1,6 +1,6 @@
 import type { Texts } from '../i18n/de.ts';
 import type { CustomSymptom, Entry } from './model.ts';
-import { fieldsOf } from './schema.ts';
+import { fieldsOf, type EntryType } from './schema.ts';
 import { clockOf } from './time.ts';
 
 export const symptomName = (key: string, t: Texts, custom: CustomSymptom[]) =>
@@ -27,7 +27,20 @@ export function courseText(e: Entry): string {
   return (values.length > 6 ? [values[0], '…', ...values.slice(-4)] : values).join(' → ');
 }
 
-/** Kurzfassung eines Eintrags für die Tagesansicht. */
+/** Felder, die einen Eintrag besser benennen als sein Typ. */
+const TITLE: Partial<Record<EntryType, string>> = { meal: 'text', symptom: 'symptom', activity: 'kind', medication: 'name' };
+
+/** Überschrift und Rest für die Tagesansicht: „Linsensuppe“ und „groß · Linsen“. Ohne passende Angabe steht der Typ als Überschrift. */
+export function headlineOf(e: Entry, t: Texts, custom: CustomSymptom[]): { title: string; detail: string } {
+  const field = TITLE[e.type];
+  const value = field ? e.data[field] : null;
+  if (typeof value !== 'string') return { title: t.labels.types[e.type], detail: summaryOf(e, t, custom) };
+  const title = e.type === 'medication' ? medicationName(e, t.decimal) : e.type === 'symptom' ? symptomName(value, t, custom) : value;
+  const data = e.type === 'medication' ? { name: null, dose: null, unit: null } : { ...e.data, [field!]: null };
+  return { title, detail: summaryOf({ ...e, data }, t, custom) };
+}
+
+/** Kurzfassung eines Eintrags in einer Zeile. */
 export function summaryOf(e: Entry, t: Texts, custom: CustomSymptom[]): string {
   const parts = e.type === 'medication' ? [medicationName(e, t.decimal)].filter(Boolean) : fieldsOf(e.type).flatMap((f) => {
     const v = e.data[f.name]!;

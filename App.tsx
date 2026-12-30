@@ -3,7 +3,7 @@ import { clearLastNotificationResponse, useLastNotificationResponse } from 'expo
 import { getCalendars } from 'expo-localization';
 import { StatusBar } from 'expo-status-bar';
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
-import { Alert, AppState, StyleSheet, Text, View } from 'react-native';
+import { Alert, AppState, StyleSheet, View } from 'react-native';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 import type { Driver } from './src/db/driver.ts';
 import { openLassieDb } from './src/db/expo.ts';
@@ -28,6 +28,7 @@ import { DayScreen } from './src/ui/DayScreen.tsx';
 import { EntryForm, type History } from './src/ui/EntryForm.tsx';
 import { OngoingList } from './src/ui/OngoingList.tsx';
 import { SettingsScreen } from './src/ui/SettingsScreen.tsx';
+import { Text } from './src/ui/text.tsx';
 
 function openDb(): Driver | null {
   try {
@@ -46,8 +47,7 @@ export default function App() {
   const t = useTexts();
   return (
     <SafeAreaProvider>
-      {db ? <Main db={db} /> : <View style={styles.error}><Text style={styles.errorText}>{t.databaseError}</Text></View>}
-      <StatusBar style="dark" />
+      {db ? <Main db={db} /> : <View style={styles.error}><StatusBar style="dark" /><Text style={styles.errorText}>{t.databaseError}</Text></View>}
     </SafeAreaProvider>
   );
 }
@@ -211,7 +211,7 @@ function Main({ db }: { db: Driver }) {
       onNew={(type) => setForm({ entry: newEntry(randomUUID(), type, day, new Date(), zone()), photos: [], isNew: true })}
       onOpen={(entry) => setForm({ entry, photos: photos.filter((p) => p.entryId === entry.id), isNew: false })}
       onSettings={() => setSettings(true)} complete={isComplete(db, day)} onComplete={setComplete}
-      ongoing={(
+      ongoing={ongoing.entries.length ? (
         <OngoingList
           entries={ongoing.entries} today={today} custom={custom} t={t}
           onOpen={(entry) => setForm({ entry, photos: ongoingPhotos(entry), isNew: false })}
@@ -220,7 +220,7 @@ function Main({ db }: { db: Driver }) {
           onEndOther={(entry) => setForm({ entry: withEnd(entry, new Date().toISOString()), photos: ongoingPhotos(entry), isNew: false })}
           onDelete={(entry) => update(() => deleteEntry(db, entry.id))}
         />
-      )}
+      ) : null}
     />
   );
 }
