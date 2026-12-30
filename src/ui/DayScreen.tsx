@@ -40,8 +40,9 @@ export function DayScreen({ day, today, entries, photos, custom, settings, t, on
         <IconButton icon="›" spoken={t.nextDay} disabled={day >= today} onPress={() => onDay(shiftDay(day, 1))} />
       </View>
       {ongoing}
-      {/* Neueste oben, damit ein gerade gespeicherter Eintrag sichtbar ist. */}
+      {/* Neueste oben, damit ein gerade gespeicherter Eintrag sichtbar ist. Mit dem Tag als Schlüssel beginnt jeder Tag oben. */}
       <FlatList
+        key={day}
         data={entries.filter((e) => !isOngoing(e)).reverse()} keyExtractor={(e) => e.id} contentContainerStyle={[styles.list, { paddingBottom: 16 }]}
         ListHeaderComponent={(
           <>
